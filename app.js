@@ -431,8 +431,9 @@
   function speakViaOnlineTTS(text, slow = false) {
     if (!sharedTtsAudio) return;
     const encoded = encodeURIComponent(text);
+    const speedParam = slow ? '&ttsspeed=0.24' : '';
     const urls = [
-      `https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=ja&q=${encoded}`,
+      `https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=ja${speedParam}&q=${encoded}`,
       `https://dict.youdao.com/dictvoice?audio=${encoded}&le=jap`
     ];
 
@@ -443,8 +444,12 @@
       }
       try {
         sharedTtsAudio.pause();
+        const rate = idx === 0 ? 1.0 : (slow ? 0.62 : 1.0);
+        sharedTtsAudio.defaultPlaybackRate = rate;
         sharedTtsAudio.src = urls[idx];
-        sharedTtsAudio.playbackRate = slow ? 0.78 : 1.0;
+        sharedTtsAudio.onloadedmetadata = () => {
+          sharedTtsAudio.playbackRate = rate;
+        };
         sharedTtsAudio.onerror = () => tryPlay(idx + 1);
         const p = sharedTtsAudio.play();
         if (p && typeof p.catch === 'function') {
@@ -473,7 +478,7 @@
           const utter = new SpeechSynthesisUtterance(cleaned);
           if (voice) utter.voice = voice;
           utter.lang = 'ja-JP';
-          utter.rate = slow ? 0.72 : 0.95;
+          utter.rate = slow ? (isIOS ? 0.45 : 0.55) : (isIOS ? 1.0 : 1.0);
           utter.volume = 1.0;
           utter.onerror = (ev) => {
             // Bỏ qua lỗi 'canceled'/'interrupted' khi người dùng bấm nghe từ khác liên tiếp
