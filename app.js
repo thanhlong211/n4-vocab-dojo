@@ -400,9 +400,15 @@
     spawnSakugaBurst(e.clientX, e.clientY, 7, false);
   });
 
-  // --- SPEECH (Japanese TTS: Web Speech + Online Audio Fallback) ---
+  // --- SPEECH (Japanese TTS: tối ưu đặc biệt cho iPhone/iOS Safari + Android/Desktop) ---
+  const isIOS = /iP(hone|ad|od)/i.test(navigator.userAgent) ||
+    (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   let cachedJaVoice = null;
-  let ttsAudio = null;
+  const sharedTtsAudio = typeof Audio !== 'undefined' ? new Audio() : null;
+  if (sharedTtsAudio) {
+    sharedTtsAudio.playsInline = true;
+    sharedTtsAudio.preload = 'none';
+  }
 
   function loadJaVoice() {
     if (!('speechSynthesis' in window)) return null;
@@ -410,7 +416,7 @@
     const jaVoices = voices.filter((v) => v.lang && v.lang.toLowerCase().startsWith('ja'));
     if (jaVoices.length === 0) return null;
     cachedJaVoice =
-      jaVoices.find((v) => /google|nanami|haruka|ayumi|kyoko/i.test(v.name)) ||
+      jaVoices.find((v) => /kyoko|o-ren|hattori|google|nanami|haruka|ayumi/i.test(v.name)) ||
       jaVoices[0];
     return cachedJaVoice;
   }
@@ -423,6 +429,7 @@
   }
 
   function speakViaOnlineTTS(text, slow = false) {
+    if (!sharedTtsAudio) return;
     const encoded = encodeURIComponent(text);
     const urls = [
       `https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=ja&q=${encoded}`,
@@ -431,19 +438,15 @@
 
     const tryPlay = (idx) => {
       if (idx >= urls.length) {
-        showToast('Không phát được giọng đọc (cần kết nối mạng hoặc cài gói tiếng Nhật trên Windows).');
+        showToast('Không phát được giọng đọc (trên iPhone hãy tắt chế độ Im lặng hoặc mở bằng Safari).');
         return;
       }
       try {
-        if (ttsAudio) {
-          ttsAudio.pause();
-          ttsAudio.currentTime = 0;
-        }
-        const audio = new Audio(urls[idx]);
-        audio.playbackRate = slow ? 0.78 : 1.0;
-        ttsAudio = audio;
-        audio.onerror = () => tryPlay(idx + 1);
-        const p = audio.play();
+        sharedTtsAudio.pause();
+        sharedTtsAudio.src = urls[idx];
+        sharedTtsAudio.playbackRate = slow ? 0.78 : 1.0;
+        sharedTtsAudio.onerror = () => tryPlay(idx + 1);
+        const p = sharedTtsAudio.play();
         if (p && typeof p.catch === 'function') {
           p.catch(() => tryPlay(idx + 1));
         }
@@ -462,23 +465,36 @@
 
     const voice = cachedJaVoice || loadJaVoice();
 
-    if (voice && 'speechSynthesis' in window) {
+    // Trên iPhone/iPad: PHẢI gọi speechSynthesis.speak() ĐỒNG BỘ ngay trong tap (không dùng setTimeout)
+    // và iOS luôn có sẵn giọng ja-JP kể cả khi getVoices() trả rỗng lần đầu!
+    if ('speechSynthesis' in window && (isIOS || voice)) {
       try {
-        window.speechSynthesis.cancel();
-        setTimeout(() => {
+        const doSpeak = () => {
           const utter = new SpeechSynthesisUtterance(cleaned);
-          utter.voice = voice;
+          if (voice) utter.voice = voice;
           utter.lang = 'ja-JP';
-          utter.rate = slow ? 0.72 : 0.96;
+          utter.rate = slow ? 0.72 : 0.95;
           utter.volume = 1.0;
-          utter.onerror = () => speakViaOnlineTTS(cleaned, slow);
+          utter.onerror = (ev) => {
+            // Bỏ qua lỗi 'canceled'/'interrupted' khi người dùng bấm nghe từ khác liên tiếp
+            if (ev && (ev.error === 'canceled' || ev.error === 'interrupted')) return;
+            if (!isIOS) speakViaOnlineTTS(cleaned, slow);
+          };
           window.speechSynthesis.speak(utter);
-        }, 30);
+        };
+
+        if (isIOS) {
+          window.speechSynthesis.cancel();
+          doSpeak();
+        } else {
+          window.speechSynthesis.cancel();
+          setTimeout(doSpeak, 30);
+        }
         return;
       } catch (_) {}
     }
 
-    // Máy chưa có giọng tiếng Nhật cục bộ -> tự động dùng giọng đọc tiếng Nhật online
+    // Máy tính chưa cài gói tiếng Nhật -> tự động dùng giọng đọc tiếng Nhật online
     speakViaOnlineTTS(cleaned, slow);
   }
 
