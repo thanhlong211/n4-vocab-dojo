@@ -1847,6 +1847,109 @@ kbd {
   color: var(--accent);
 }
 
+.rad-kc-glyph-btn {
+  border: 1.5px solid var(--border);
+  background: var(--bg-elev);
+  color: var(--primary);
+  font-family: 'Noto Sans JP', sans-serif;
+  font-size: 1.75rem;
+  font-weight: 800;
+  min-width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  position: relative;
+  transition: all 0.15s;
+}
+.rad-kc-glyph-btn:hover {
+  border-color: var(--primary);
+  transform: translateY(-2px);
+}
+.rad-kc-glyph-btn::after {
+  content: '🔊';
+  position: absolute;
+  bottom: -4px;
+  right: -4px;
+  font-size: 0.62rem;
+  background: var(--bg-soft);
+  border-radius: 999px;
+  padding: 1px 3px;
+}
+
+.rad-word-group {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid var(--border);
+  background: var(--bg-elev);
+  border-radius: 9px;
+  overflow: hidden;
+}
+.rad-word-group .rad-word-spk {
+  border: none;
+  background: transparent;
+  color: var(--muted);
+  padding: 4px 6px;
+  cursor: pointer;
+  font-size: 0.78rem;
+}
+.rad-word-group .rad-word-spk:hover {
+  background: var(--primary);
+  color: #fff;
+}
+.rad-word-group .rad-word-lookup {
+  border: none;
+  border-left: 1px solid var(--border);
+  background: transparent;
+  color: var(--text);
+  padding: 4px 8px;
+  font-size: 0.78rem;
+  cursor: pointer;
+}
+.rad-word-group .rad-word-lookup:hover {
+  color: var(--primary);
+  background: rgba(255, 92, 138, 0.08);
+}
+
+.kfc-big-glyph {
+  font-size: clamp(4.2rem, 12vw, 6.2rem);
+  font-weight: 800;
+  color: var(--primary);
+  line-height: 1.15;
+}
+
+.kfc-words-wrap {
+  margin-top: 10px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+}
+
+.wl-meaning-box {
+  background: var(--bg-soft);
+  border: 1px solid var(--border);
+  border-radius: 13px;
+  padding: 14px 16px;
+}
+
+.wl-kanji-parts {
+  display: grid;
+  gap: 8px;
+}
+
+.wl-kanji-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--bg-soft);
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  padding: 9px 12px;
+  font-size: 0.84rem;
+}
+
 /* TOAST */
 .toast {
   position: fixed;

@@ -100,6 +100,7 @@
     wrongCounts: {},
     completedStages: {},
     grammarMastered: {},
+    kanjiMastered: {},
     activeDeck: 'common',
     xp: 0,
     streak: 0,
@@ -164,6 +165,14 @@
     startTime: 0,
     timerId: null
   };
+
+  // Single-Kanji Flashcard state
+  const kfc = {
+    deck: [],
+    index: 0,
+    flipped: false
+  };
+  let activeLookupWordId = null;
 
   // Grammar tab state
   const gramState = {
@@ -381,7 +390,7 @@
     const target = e.target.closest('button, .toggle-chip');
     if (!target || target.disabled) return;
     // Không phát đè lên nút nghe giọng đọc hoặc đáp án quiz (vì đã có sfxCorrect/sfxWrong riêng)
-    if (target.closest('.btn-speak, .mini-speak, .rad-word-pill, .quiz-opt, .rate-btn')) return;
+    if (target.closest('.btn-speak, .mini-speak, .rad-word-pill, .rad-kc-glyph-btn, .rad-word-spk, .quiz-opt, .rate-btn')) return;
 
     if (target.classList.contains('nav-tab') || target.classList.contains('deck-pill')) {
       sfxTab();
@@ -485,7 +494,8 @@
         statusById: parsed.statusById || {},
         wrongCounts: parsed.wrongCounts || {},
         completedStages: parsed.completedStages || {},
-        grammarMastered: parsed.grammarMastered || {}
+        grammarMastered: parsed.grammarMastered || {},
+        kanjiMastered: parsed.kanjiMastered || {}
       };
     } catch (_) {
       return { ...defaultProgress };
@@ -1708,22 +1718,29 @@
     const q = ($('radSearchInput').value || '').trim().toLowerCase();
     $('radKanjiGrid').innerHTML = kList.map((k) => {
       const [hv, m, , parts] = KANJI[k];
-      const words = (wordsByKanji[k] || []).slice(0, 4);
+      const words = (wordsByKanji[k] || []).slice(0, 5);
       const isHighlight = q && `${k} ${hv} ${m}`.toLowerCase().includes(q);
+      const rhyme = typeof window.getHvRhymeRule === 'function' ? window.getHvRhymeRule(hv) : null;
       return `
         <div class="rad-kanji-card" style="${isHighlight ? 'border-color: var(--primary);' : ''}">
           <div class="rad-kc-top">
-            <div class="rad-kc-glyph">${k}</div>
-            <div>
-              <div><strong class="kanji-hv">${escapeHtml(hv)}</strong> — <strong>${escapeHtml(m)}</strong></div>
+            <button type="button" class="rad-kc-glyph-btn" data-speak-kanji="${k}" title="Bấm để nghe phát âm chữ ${k}">${k}</button>
+            <div style="flex:1; min-width:0;">
+              <div>
+                <strong class="kanji-hv">${escapeHtml(hv)}</strong> — <strong>${escapeHtml(m)}</strong>
+                ${rhyme ? `<span class="rhyme-badge">${escapeHtml(rhyme.jpHint)}</span>` : ''}
+              </div>
               <div class="rad-kc-parts">${escapeHtml(parts)}</div>
             </div>
           </div>
           <div class="rad-kc-words">
             ${words.map((w) => `
-              <button type="button" class="rad-word-pill" data-speak="${escapeHtml(w.jp)}" title="${escapeHtml(w.kana)} = ${escapeHtml(w.meaning)}">
-                🔊 <span class="jp">${escapeHtml(w.jp)}</span> (${escapeHtml(w.meaning.split(';')[0])})
-              </button>
+              <span class="rad-word-group">
+                <button type="button" class="rad-word-spk" data-speak="${escapeHtml(w.jp)}" title="Nghe phát âm ${escapeHtml(w.jp)}">🔊</button>
+                <button type="button" class="rad-word-lookup" data-lookup-id="${w.id}" title="Bấm để tra nhanh chi tiết từ ghép này">
+                  <span class="jp">${escapeHtml(w.jp)}</span> <span class="muted">(${escapeHtml(w.meaning.split(';')[0])})</span> 🔍
+                </button>
+              </span>
             `).join('')}
           </div>
         </div>
@@ -1899,6 +1916,140 @@
         </div>
       `;
     }).join('');
+  }
+
+  // --- WORD QUICK LOOKUP MODAL & SINGLE-KANJI FLASHCARD ---
+  function isKanjiMastered(k) {
+    return Boolean(state.kanjiMastered && state.kanjiMastered[k]);
+  }
+
+  function setKanjiMastered(k, done) {
+    if (!state.kanjiMastered) state.kanjiMastered = {};
+    if (done) state.kanjiMastered[k] = true;
+    else delete state.kanjiMastered[k];
+    saveState();
+  }
+
+  function openWordLookup(wordId) {
+    const w = vocabById.get(Number(wordId));
+    if (!w) return;
+    activeLookupWordId = w.id;
+    $('wlJp').textContent = w.jp;
+    $('wlKana').textContent = `${w.kana}  •  ${w.romaji}  •  Từ #${w.id}`;
+    $('wlMeaning').textContent = w.meaning;
+    const verbHint = getVerbPolarityHint(w.jp);
+    $('wlNote').textContent = [w.note ? `💡 ${w.note}` : '', verbHint].filter(Boolean).join('  •  ');
+    $('wlTopic').textContent = w.topic;
+
+    const st = getStatus(w.id);
+    const statusLabel = { new: 'Chưa học', learning: 'Đang ôn', mastered: 'Đã thuộc ✅' };
+    const stBtn = $('wlStatusBtn');
+    stBtn.className = `status-cycle-btn ${st}`;
+    stBtn.textContent = statusLabel[st];
+
+    const kList = extractKanjiList(w.jp);
+    $('wlKanjiParts').innerHTML = kList.length > 0
+      ? kList.map((k) => {
+          const [hv, m, rk, parts] = KANJI[k];
+          const rInfo = RADICALS[rk];
+          const rhyme = typeof window.getHvRhymeRule === 'function' ? window.getHvRhymeRule(hv) : null;
+          return `
+            <div class="wl-kanji-row">
+              <button type="button" class="rad-kc-glyph-btn" data-speak-kanji="${k}" title="Nghe chữ lẻ ${k}">${k}</button>
+              <div style="flex:1;">
+                <div>
+                  <strong class="kanji-hv">${escapeHtml(hv)}</strong> (${escapeHtml(m)})
+                  ${rhyme ? `<span class="rhyme-badge">🔮 ${escapeHtml(rhyme.jpHint)}</span>` : ''}
+                  • <span class="badge soft">Bộ ${escapeHtml(rk)} ${rInfo ? escapeHtml(rInfo.name.split(' ')[0]) : ''}</span>
+                </div>
+                <div class="muted" style="font-size:0.78rem; margin-top:2px;">${escapeHtml(parts)}</div>
+              </div>
+            </div>
+          `;
+        }).join('')
+      : '<div class="muted">Từ này không có chữ Kanji (viết bằng Kana).</div>';
+
+    $('wordLookupModal').classList.remove('hidden');
+    speakJP(w.jp, false);
+  }
+
+  function populateKanjiFcFilter() {
+    const keys = Object.keys(RADICALS)
+      .filter((rk) => (kanjiByRadical[rk] || []).length > 0)
+      .sort((a, b) => (kanjiByRadical[b] || []).length - (kanjiByRadical[a] || []).length);
+    const total = Object.keys(KANJI).length;
+    $('kfcRadFilter').innerHTML =
+      `<option value="all">Tất cả ${total} chữ Kanji N4</option>` +
+      keys.map((rk) => `<option value="${escapeHtml(rk)}">Bộ ${escapeHtml(rk)} ${escapeHtml(RADICALS[rk].name.split(' ')[0])} (${(kanjiByRadical[rk] || []).length} chữ)</option>`).join('');
+  }
+
+  function initKanjiFlashcard(doShuffle = false, filterRad = null) {
+    if (filterRad !== null) {
+      $('kfcRadFilter').value = filterRad;
+    }
+    const rk = $('kfcRadFilter').value || 'all';
+    const stF = $('kfcStatusFilter').value || 'all';
+    let list = rk === 'all' ? Object.keys(KANJI) : (kanjiByRadical[rk] || []).slice();
+    list = list.filter((k) => {
+      const done = isKanjiMastered(k);
+      if (stF === 'mastered' && !done) return false;
+      if (stF === 'unmastered' && done) return false;
+      return true;
+    });
+    kfc.deck = doShuffle ? shuffle(list) : list;
+    kfc.index = 0;
+    kfc.flipped = false;
+    renderKanjiFlashcard();
+  }
+
+  function renderKanjiFlashcard() {
+    if (kfc.deck.length === 0) {
+      $('kfcCounter').textContent = '0 / 0';
+      $('kfcGlyph').textContent = '—';
+      $('kfcBackHv').textContent = 'Không có chữ Kanji nào khớp bộ lọc';
+      $('kfcBackMeaning').textContent = '';
+      $('kfcBackParts').textContent = '';
+      $('kfcBackWords').innerHTML = '';
+      return;
+    }
+    if (kfc.index >= kfc.deck.length) {
+      kfc.index = 0;
+      sfxWin();
+      showToast('🎉 Bạn đã hoàn thành vòng Flashcard Kanji lẻ!');
+    }
+    const k = kfc.deck[kfc.index];
+    const [hv, m, rk, parts] = KANJI[k];
+    const rInfo = RADICALS[rk];
+    const done = isKanjiMastered(k);
+    const rhyme = typeof window.getHvRhymeRule === 'function' ? window.getHvRhymeRule(hv) : null;
+    const words = (wordsByKanji[k] || []).slice(0, 4);
+
+    kfc.flipped = false;
+    $('kfcCard').classList.remove('flipped');
+    $('kfcCounter').textContent = `${kfc.index + 1} / ${kfc.deck.length}`;
+    $('kfcRadBadge').textContent = `Bộ ${rk} ${rInfo ? rInfo.name.split(' ')[0] : ''}`;
+    const stB = $('kfcStatusBadge');
+    stB.className = `badge ${done ? 'status-mastered' : 'status-new'}`;
+    stB.textContent = done ? 'Đã thuộc ✅' : 'Chưa thuộc';
+
+    $('kfcFrontHint').textContent = `Chữ Kanji lẻ #${kfc.index + 1} • Bộ ${rk}`;
+    $('kfcGlyph').textContent = k;
+    $('kfcBackRad').textContent = `Bộ ${rk} ${rInfo ? rInfo.name : ''}`;
+    $('kfcBackHv').innerHTML = `${k} — <span class="kanji-hv">${escapeHtml(hv)}</span> ${rhyme ? `<span class="rhyme-badge">🔮 ${escapeHtml(rhyme.jpHint)}</span>` : ''}`;
+    $('kfcBackMeaning').textContent = m;
+    $('kfcBackParts').textContent = `🧩 ${parts}`;
+    $('kfcBackWords').innerHTML = words.map((w) => `
+      <span class="rad-word-group">
+        <button type="button" class="rad-word-spk" data-speak="${escapeHtml(w.jp)}" title="Nghe phát âm">🔊</button>
+        <button type="button" class="rad-word-lookup" data-lookup-id="${w.id}" title="Tra nhanh từ ghép">
+          <span class="jp">${escapeHtml(w.jp)}</span> 🔍
+        </button>
+      </span>
+    `).join('');
+
+    if ($('kfcAutoSpeak').checked) {
+      speakJP(k, false);
+    }
   }
 
   // --- GRAMMAR N4 ---
@@ -2469,10 +2620,132 @@
     bindPillGroup('radModeGroup', (v) => {
       radState.mode = v;
       $('radExplorePanel').classList.toggle('hidden', v !== 'explore');
+      $('radKanjiFcPanel').classList.toggle('hidden', v !== 'kanji_fc');
       $('radRhymePanel').classList.toggle('hidden', v !== 'rhyme');
       $('radGamePanel').classList.toggle('hidden', v !== 'game');
+      if (v === 'kanji_fc') initKanjiFlashcard(false);
       if (v === 'rhyme') renderRhymeGuide();
       if (v === 'game') nextRadGameQuestion();
+    });
+
+    $('radStudyKanjiFc').addEventListener('click', () => {
+      const rk = radState.selectedKey || 'all';
+      radState.mode = 'kanji_fc';
+      $('radModeGroup').querySelectorAll('.pill-opt').forEach((b) => b.classList.toggle('active', b.dataset.val === 'kanji_fc'));
+      $('radExplorePanel').classList.add('hidden');
+      $('radRhymePanel').classList.add('hidden');
+      $('radGamePanel').classList.add('hidden');
+      $('radKanjiFcPanel').classList.remove('hidden');
+      initKanjiFlashcard(false, rk);
+    });
+
+    // Single-Kanji Flashcard controls
+    $('kfcRadFilter').addEventListener('change', () => initKanjiFlashcard(false));
+    $('kfcStatusFilter').addEventListener('change', () => initKanjiFlashcard(false));
+    $('kfcShuffle').addEventListener('click', () => {
+      initKanjiFlashcard(true);
+      showToast('Đã xáo trộn bộ Kanji lẻ!');
+    });
+    const flipKfc = () => {
+      kfc.flipped = !kfc.flipped;
+      $('kfcCard').classList.toggle('flipped', kfc.flipped);
+      sfxFlip();
+    };
+    $('kfcCard').addEventListener('click', (e) => {
+      const spk = e.target.closest('[data-speak]');
+      if (spk) {
+        e.stopPropagation();
+        speakJP(spk.dataset.speak, false);
+        return;
+      }
+      const lkp = e.target.closest('[data-lookup-id]');
+      if (lkp) {
+        e.stopPropagation();
+        openWordLookup(lkp.dataset.lookupId);
+        return;
+      }
+      if (e.target.closest('.btn-speak')) return;
+      flipKfc();
+    });
+    $('kfcFlip').addEventListener('click', flipKfc);
+    const speakCurKanji = (e) => {
+      e.stopPropagation();
+      const k = kfc.deck[kfc.index];
+      if (k) speakJP(k, false);
+    };
+    $('kfcSpeakFront').addEventListener('click', speakCurKanji);
+    $('kfcSpeakBack').addEventListener('click', speakCurKanji);
+    $('kfcPrev').addEventListener('click', () => {
+      if (kfc.index > 0) {
+        kfc.index--;
+        renderKanjiFlashcard();
+      }
+    });
+    $('kfcNext').addEventListener('click', () => {
+      if (kfc.index < kfc.deck.length - 1) {
+        kfc.index++;
+        renderKanjiFlashcard();
+      }
+    });
+    $('kfcRateAgain').addEventListener('click', () => {
+      const k = kfc.deck[kfc.index];
+      if (k) {
+        setKanjiMastered(k, false);
+        const insertAt = Math.min(kfc.index + 4, kfc.deck.length);
+        kfc.deck.splice(insertAt, 0, k);
+        sfxWrong();
+      }
+      kfc.index++;
+      renderKanjiFlashcard();
+    });
+    $('kfcRateGood').addEventListener('click', () => {
+      const k = kfc.deck[kfc.index];
+      if (k) {
+        setKanjiMastered(k, true);
+        addXP(10);
+        sfxCorrect();
+      }
+      kfc.index++;
+      renderKanjiFlashcard();
+    });
+
+    // Word Quick Lookup Modal controls
+    const closeWordModal = () => $('wordLookupModal').classList.add('hidden');
+    $('btnCloseWordModal').addEventListener('click', closeWordModal);
+    $('btnCloseWordModal2').addEventListener('click', closeWordModal);
+    $('wordLookupModal').addEventListener('click', (e) => {
+      if (e.target === $('wordLookupModal')) closeWordModal();
+    });
+    $('wlSpeakBtn').addEventListener('click', () => {
+      const w = vocabById.get(activeLookupWordId);
+      if (w) speakJP(w.jp, false);
+    });
+    $('wlSlowSpeakBtn').addEventListener('click', () => {
+      const w = vocabById.get(activeLookupWordId);
+      if (w) speakJP(w.jp, true);
+    });
+    $('wlKanjiParts').addEventListener('click', (e) => {
+      const kBtn = e.target.closest('[data-speak-kanji]');
+      if (kBtn) speakJP(kBtn.dataset.speakKanji, false);
+    });
+    $('wlStatusBtn').addEventListener('click', () => {
+      if (!activeLookupWordId) return;
+      const cur = getStatus(activeLookupWordId);
+      const next = cur === 'new' ? 'learning' : cur === 'learning' ? 'mastered' : 'new';
+      setStatus(activeLookupWordId, next);
+      const statusLabel = { new: 'Chưa học', learning: 'Đang ôn', mastered: 'Đã thuộc ✅' };
+      $('wlStatusBtn').className = `status-cycle-btn ${next}`;
+      $('wlStatusBtn').textContent = statusLabel[next];
+    });
+    $('wlStudyCardBtn').addEventListener('click', () => {
+      const w = vocabById.get(activeLookupWordId);
+      if (!w) return;
+      closeWordModal();
+      customSubset = [w];
+      switchTab('flashcard');
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !$('wordLookupModal').classList.contains('hidden')) closeWordModal();
     });
 
     $('rhymeSearchInput').addEventListener('input', renderRhymeGuide);
@@ -2495,6 +2768,16 @@
     });
 
     $('radKanjiGrid').addEventListener('click', (e) => {
+      const kBtn = e.target.closest('[data-speak-kanji]');
+      if (kBtn) {
+        speakJP(kBtn.dataset.speakKanji, false);
+        return;
+      }
+      const lkp = e.target.closest('[data-lookup-id]');
+      if (lkp) {
+        openWordLookup(lkp.dataset.lookupId);
+        return;
+      }
       const btn = e.target.closest('[data-speak]');
       if (btn) speakJP(btn.dataset.speak, false);
     });
@@ -2780,6 +3063,7 @@
     renderDeckSwitcher();
     populateFilters();
     populateGrammarFilters();
+    populateKanjiFcFilter();
     renderHeaderStats();
     bindEvents();
     patchRetryWrong();

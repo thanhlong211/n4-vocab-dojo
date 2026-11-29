@@ -501,6 +501,7 @@
           </div>
           <div class="radio-pills" id="radModeGroup">
             <button class="pill-opt active" data-val="explore">📚 Khám phá Bộ thủ</button>
+            <button class="pill-opt" data-val="kanji_fc">🃏 Flashcard Kanji lẻ</button>
             <button class="pill-opt" data-val="rhyme">🔮 Mẹo vần Hán Việt → Nhật</button>
             <button class="pill-opt" data-val="game">🎮 Đố nhanh Bộ thủ</button>
           </div>
@@ -523,7 +524,8 @@
                 </div>
               </div>
               <div class="rad-detail-actions">
-                <button id="radStudyFc" class="btn-secondary btn-sm">🃏 Học Flashcard bộ này</button>
+                <button id="radStudyKanjiFc" class="btn-warn btn-sm">🃏 Flashcard Kanji lẻ bộ này</button>
+                <button id="radStudyFc" class="btn-secondary btn-sm">🃏 Flashcard từ ghép</button>
                 <button id="radStudyQuiz" class="btn-primary btn-sm">🎯 Trắc nghiệm bộ này</button>
                 <button id="radCloseDetail" class="btn-ghost btn-sm">✕ Đóng</button>
               </div>
@@ -532,6 +534,64 @@
           </div>
 
           <div id="radicalsGrid" class="radicals-grid"></div>
+        </div>
+
+        <!-- SINGLE KANJI FLASHCARD (HỌC RIÊNG TỪNG CHỮ KANJI LẺ) -->
+        <div id="radKanjiFcPanel" class="fc-stage hidden">
+          <div class="card fc-toolbar" style="margin-bottom:14px;">
+            <select id="kfcRadFilter"></select>
+            <select id="kfcStatusFilter">
+              <option value="all">Tất cả Kanji</option>
+              <option value="unmastered">Chưa thuộc</option>
+              <option value="mastered">Đã thuộc ✅</option>
+            </select>
+            <label class="toggle-chip"><input type="checkbox" id="kfcAutoSpeak" /> <span>Tự phát âm</span></label>
+            <button id="kfcShuffle" class="btn-ghost btn-sm">🔀 Xáo trộn</button>
+          </div>
+
+          <div class="fc-meta-row">
+            <span id="kfcCounter" class="badge">1 / 558</span>
+            <span id="kfcRadBadge" class="badge soft">Bộ thủ</span>
+            <span id="kfcStatusBadge" class="badge status-new">Chưa thuộc</span>
+          </div>
+
+          <div class="fc-scene">
+            <div class="fc-card" id="kfcCard">
+              <div class="fc-face fc-front">
+                <div class="fc-card-top">
+                  <span class="fc-id" id="kfcFrontHint">Kanji lẻ</span>
+                  <button type="button" class="btn-speak" id="kfcSpeakFront" title="Nghe phát âm chữ Kanji này">🔊 Nghe chữ lẻ</button>
+                </div>
+                <div class="fc-body">
+                  <div class="kfc-big-glyph jp" id="kfcGlyph">建</div>
+                </div>
+                <div class="fc-hint">Nhấn vào thẻ để xem Hán Việt, bộ thủ, cấu tạo & từ ghép</div>
+              </div>
+              <div class="fc-face fc-back">
+                <div class="fc-card-top">
+                  <span class="fc-id" id="kfcBackRad">Bộ thủ</span>
+                  <button type="button" class="btn-speak" id="kfcSpeakBack">🔊 Nghe chữ lẻ</button>
+                </div>
+                <div class="fc-body">
+                  <div class="fc-back-jp" id="kfcBackHv">建 — KIẾN</div>
+                  <div class="fc-meaning" id="kfcBackMeaning">xây dựng</div>
+                  <div class="fc-note" id="kfcBackParts"></div>
+                  <div class="kfc-words-wrap" id="kfcBackWords"></div>
+                </div>
+                <div class="fc-hint">Bấm vào bất kỳ từ ghép nào để tra nhanh chi tiết</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="fc-controls" style="grid-template-columns: repeat(2, 1fr);">
+            <button id="kfcRateAgain" class="rate-btn danger"><strong>😵 Chưa nhớ</strong><small>Ôn lại ngay</small></button>
+            <button id="kfcRateGood" class="rate-btn success"><strong>😎 Đã thuộc Kanji này</strong><small>+10 XP</small></button>
+          </div>
+          <div class="fc-nav-row">
+            <button id="kfcPrev" class="btn-ghost">← Chữ trước</button>
+            <button id="kfcFlip" class="btn-secondary">🔄 Lật thẻ</button>
+            <button id="kfcNext" class="btn-ghost">Chữ sau →</button>
+          </div>
         </div>
 
         <!-- RADICAL RHYME GUIDE (MẸO VẦN HÁN VIỆT -> ÂM NHẬT) -->
@@ -706,6 +766,41 @@
         </div>
       </section>
     </main>
+  </div>
+
+  <!-- MODAL TRA NHANH TỪ GHÉP -->
+  <div id="wordLookupModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card card" style="max-width:620px;">
+      <div class="modal-head">
+        <div>
+          <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+            <h2 id="wlJp" class="jp" style="font-size:1.7rem; color:var(--primary);">建築家</h2>
+            <button type="button" id="wlSpeakBtn" class="btn-speak">🔊 Nghe</button>
+            <button type="button" id="wlSlowSpeakBtn" class="btn-speak">🐢 Đọc chậm</button>
+          </div>
+          <p id="wlKana" class="muted jp" style="margin-top:4px;">けんちくか • kenchikuka</p>
+        </div>
+        <button id="btnCloseWordModal" class="icon-btn" title="Đóng (Esc)">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="wl-meaning-box">
+          <div id="wlMeaning" class="fc-meaning" style="margin-bottom:6px;">Kiến trúc sư</div>
+          <div id="wlNote" class="muted" style="font-size:0.88rem;"></div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:10px; align-items:center;">
+            <span id="wlTopic" class="badge soft">Chủ đề</span>
+            <button type="button" id="wlStatusBtn" class="status-cycle-btn new">Chưa học</button>
+          </div>
+        </div>
+        <div>
+          <h4 style="font-size:0.86rem; color:var(--muted); margin-bottom:8px; text-transform:uppercase;">🧩 Phân tích từng chữ Kanji cấu thành (bấm 🔊 để nghe chữ lẻ)</h4>
+          <div id="wlKanjiParts" class="wl-kanji-parts"></div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" id="wlStudyCardBtn" class="btn-secondary btn-sm">🃏 Học Flashcard từ này</button>
+        <button type="button" id="btnCloseWordModal2" class="btn-ghost btn-sm">Đóng</button>
+      </div>
+    </div>
   </div>
 
   <!-- MODAL SỔ TAY GIẢI ĐỀ JLPT N4 -->
