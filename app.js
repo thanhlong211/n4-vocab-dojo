@@ -3057,6 +3057,27 @@
     });
   }
 
+  // Hỗ trợ vuốt trái / phải trên điện thoại cho tất cả các thẻ Flashcard
+  function bindCardSwipe(el, onSwipeLeft, onSwipeRight) {
+    if (!el) return;
+    let startX = 0;
+    let startY = 0;
+    el.addEventListener('touchstart', (e) => {
+      if (e.touches.length !== 1) return;
+      startX = e.touches[0].clientX;
+      startY = e.touches[0].clientY;
+    }, { passive: true });
+    el.addEventListener('touchend', (e) => {
+      if (!e.changedTouches || e.changedTouches.length !== 1) return;
+      const dx = e.changedTouches[0].clientX - startX;
+      const dy = e.changedTouches[0].clientY - startY;
+      if (Math.abs(dx) > 52 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+        if (dx < 0) onSwipeLeft();
+        else onSwipeRight();
+      }
+    }, { passive: true });
+  }
+
   // --- INIT ---
   function init() {
     initSakugaVisuals();
@@ -3067,6 +3088,21 @@
     renderHeaderStats();
     bindEvents();
     patchRetryWrong();
+    bindCardSwipe(
+      $('fcCard'),
+      () => { if (fc.index < fc.deck.length - 1) { fc.index++; renderFlashcard(); sfxClick(); } },
+      () => { if (fc.index > 0) { fc.index--; renderFlashcard(); sfxClick(); } }
+    );
+    bindCardSwipe(
+      $('kfcCard'),
+      () => { if (kfc.index < kfc.deck.length - 1) { kfc.index++; renderKanjiFlashcard(); sfxClick(); } },
+      () => { if (kfc.index > 0) { kfc.index--; renderKanjiFlashcard(); sfxClick(); } }
+    );
+    bindCardSwipe(
+      $('gramFcCard'),
+      () => { if (gramState.fcIndex < gramState.fcDeck.length - 1) { gramState.fcIndex++; renderGrammarFlashcard(); sfxClick(); } },
+      () => { if (gramState.fcIndex > 0) { gramState.fcIndex--; renderGrammarFlashcard(); sfxClick(); } }
+    );
     renderDashboard();
   }
 

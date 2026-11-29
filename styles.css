@@ -1967,12 +1967,177 @@ kbd {
 }
 
 @media (max-width: 780px) {
+  .app-shell {
+    padding: 12px 12px calc(48px + env(safe-area-inset-bottom));
+  }
+  .topbar {
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  .brand-logo {
+    width: 40px;
+    height: 40px;
+    font-size: 20px;
+    border-radius: 12px;
+  }
+  .brand h1 { font-size: 1.08rem; }
+  .brand-sub { font-size: 0.74rem; }
+  .topbar-stats {
+    width: 100%;
+    justify-content: space-between;
+    gap: 6px;
+  }
+  .stat-pill {
+    padding: 5px 9px;
+    font-size: 0.76rem;
+  }
+  .nav-tabs {
+    padding: 5px;
+    gap: 6px;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+  .nav-tabs::-webkit-scrollbar { display: none; }
+  .nav-tab {
+    flex: 0 0 auto;
+    min-width: auto;
+    padding: 9px 13px;
+    font-size: 0.84rem;
+  }
+  .deck-switcher {
+    padding: 10px 12px;
+    gap: 8px;
+  }
+  .deck-pills {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+  }
+  .deck-pill {
+    padding: 8px 6px;
+    font-size: 0.74rem;
+    text-align: center;
+    border-radius: 11px;
+  }
+  .card {
+    padding: 14px;
+    border-radius: 15px;
+  }
+  .filter-bar {
+    padding: 12px;
+    gap: 8px;
+  }
+  .filter-group {
+    min-width: calc(50% - 6px);
+  }
+  select, .search-input {
+    font-size: 16px; /* Ngăn iOS Safari tự zoom khi chạm vào ô nhập */
+    padding: 9px 10px;
+  }
   .hero-grid { grid-template-columns: 1fr; }
-  .quiz-options { grid-template-columns: 1fr; }
-  .match-board { grid-template-columns: repeat(3, 1fr); }
+  .quiz-options { grid-template-columns: 1fr; gap: 10px; }
+  .quiz-opt {
+    min-height: 52px;
+    padding: 13px 14px;
+    font-size: 0.95rem;
+  }
+  .match-board { grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .match-tile { min-height: 88px; padding: 10px 8px; font-size: 0.86rem; }
   .res-stats-grid { grid-template-columns: repeat(2, 1fr); }
-  .fc-controls { grid-template-columns: 1fr; }
+
+  /* Flashcard vừa khít 1 màn hình điện thoại, bấm 3 nút bằng ngón cái không cần cuộn */
+  .fc-toolbar {
+    padding: 10px 12px;
+    gap: 6px;
+  }
+  .toggle-chip {
+    padding: 5px 9px;
+    font-size: 0.76rem;
+  }
+  .fc-card {
+    min-height: 315px;
+  }
+  .fc-face {
+    padding: 16px 16px 14px;
+    border-radius: 18px;
+  }
+  .fc-kanji-box {
+    max-height: 118px;
+    padding: 8px 10px;
+  }
+  .fc-controls {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 7px;
+  }
+  .rate-btn {
+    padding: 10px 6px;
+    border-radius: 12px;
+  }
+  .rate-btn strong { font-size: 0.82rem; }
+  .rate-btn small { font-size: 0.66rem; }
+  .fc-nav-row {
+    gap: 6px;
+  }
+  .fc-nav-row button {
+    padding: 9px 10px;
+    font-size: 0.82rem;
+  }
+
+  /* Lưới chống tràn ngang tuyệt đối trên màn hình nhỏ */
+  .gram-cards-grid,
+  .rhyme-rules-grid,
+  .rad-kanji-grid,
+  .fc-stages-grid {
+    grid-template-columns: 1fr;
+  }
+  .radicals-grid {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+  }
+  .rad-tile { padding: 10px 8px; }
+  .rad-tile-glyph { font-size: 1.65rem; }
+  .rad-tile-meaning { font-size: 0.68rem; }
+
+  /* Modal tối ưu dạng sheet gọn trên điện thoại */
+  .modal-backdrop {
+    padding: 10px;
+    align-items: flex-end;
+  }
+  .modal-card {
+    max-height: 86vh;
+    border-radius: 20px 20px 14px 14px;
+  }
+
+  /* Bảng Kho từ tự động chuyển thành thẻ dọc — không cần kéo ngang */
+  .vocab-table thead { display: none; }
+  .vocab-table, .vocab-table tbody, .vocab-table tr, .vocab-table td {
+    display: block;
+    width: 100%;
+  }
+  .vocab-table tr {
+    background: var(--bg-soft);
+    border: 1px solid var(--border);
+    border-radius: 13px;
+    padding: 10px 12px;
+    margin-bottom: 10px;
+  }
+  .vocab-table td {
+    border-bottom: none;
+    padding: 3px 0;
+  }
+  .vocab-table td:first-child {
+    font-size: 0.72rem;
+    float: right;
+  }
+  .vocab-table td:last-child {
+    margin-top: 6px;
+  }
 }
-@media (max-width: 500px) {
+
+@media (max-width: 480px) {
   .match-board { grid-template-columns: repeat(2, 1fr); }
+  .packs-grid { grid-template-columns: repeat(2, 1fr); }
+  .radicals-grid { grid-template-columns: repeat(2, 1fr); }
+  .deck-pills { grid-template-columns: 1fr; }
 }
