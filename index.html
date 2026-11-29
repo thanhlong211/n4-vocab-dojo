@@ -1,0 +1,772 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="no-referrer" />
+  <meta name="description" content="N4 Vocab Dojo — Web game học 753 từ vựng tiếng Nhật N4, 558 chữ Kanji phân tích theo bộ thủ & mẹo chuyển vần Hán Việt, 60 cấu trúc ngữ pháp và 24 câu luyện bẫy JLPT N4." />
+  <meta property="og:title" content="N4 Vocab Dojo — Web Game Học Tiếng Nhật JLPT N4" />
+  <meta property="og:description" content="Flashcard 3D theo chặng, Trắc nghiệm, Ghép thẻ, Bộ thủ Kanji & 60 Cấu trúc Ngữ pháp N4 có phát âm tiếng Nhật." />
+  <meta property="og:type" content="website" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23ff5c8a'/%3E%3Cstop offset='100%25' stop-color='%2338bdf8'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='white' font-size='34' font-weight='800' font-family='sans-serif'%3E%E9%81%93%3C/text%3E%3C/svg%3E" />
+  <title>N4 Dojo — Học 753 Từ Vựng Tiếng Nhật N4</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Noto+Sans+JP:wght@400;500;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Nền Anime Sakuga (cánh hoa & hạt sáng dịu mắt) + Lớp tia sáng click -->
+  <canvas id="sakugaBg" class="sakuga-bg" aria-hidden="true"></canvas>
+  <canvas id="sakugaVfx" class="sakuga-vfx" aria-hidden="true"></canvas>
+
+  <div class="app-shell">
+    <!-- HEADER -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-logo">道</div>
+        <div>
+          <h1>N4 Vocab Dojo</h1>
+          <p class="brand-sub">Chinh phục 753 từ vựng tiếng Nhật N4</p>
+        </div>
+      </div>
+
+      <div class="topbar-stats">
+        <div class="stat-pill" title="Cấp độ hiện tại">
+          <span class="pill-icon">⛩️</span>
+          <span id="levelBadge">Lv.1 Tập sự</span>
+        </div>
+        <div class="stat-pill" title="Điểm kinh nghiệm">
+          <span class="pill-icon">✨</span>
+          <span id="xpDisplay">0 XP</span>
+        </div>
+        <div class="stat-pill streak-pill" title="Chuỗi trả lời đúng / học tập">
+          <span class="pill-icon">🔥</span>
+          <span id="streakDisplay">0</span>
+        </div>
+        <button id="btnJlptGuide" class="btn-secondary btn-sm" title="Sổ tay 5 công thức giải đề JLPT N4">⚡ Mẹo JLPT</button>
+        <button id="btnSound" class="icon-btn" title="Bật/tắt âm thanh hiệu ứng">🔊</button>
+        <button id="btnTheme" class="icon-btn" title="Đổi giao diện Sáng / Tối">🌙</button>
+      </div>
+    </header>
+
+    <!-- NAV TABS -->
+    <nav class="nav-tabs" role="tablist">
+      <button class="nav-tab active" data-tab="dashboard">📊 Tổng quan</button>
+      <button class="nav-tab" data-tab="flashcard">🃏 Flashcard</button>
+      <button class="nav-tab" data-tab="quiz">🎯 Trắc nghiệm</button>
+      <button class="nav-tab" data-tab="match">⚡ Ghép thẻ</button>
+      <button class="nav-tab" data-tab="radicals">🈳 Bộ thủ & Kanji</button>
+      <button class="nav-tab" data-tab="grammar">📐 Cấu trúc N4</button>
+      <button class="nav-tab" data-tab="list">📖 Kho từ</button>
+    </nav>
+
+    <!-- DECK SWITCHER (Tách riêng Bộ Thông dụng vs Bộ gốc vs Tất cả) -->
+    <section id="deckSwitcher" class="deck-switcher">
+      <span class="deck-label">Bộ từ đang học:</span>
+      <div class="deck-pills" id="deckPills">
+        <button class="deck-pill active" data-deck="common">⭐ Bộ Thông dụng N4 (118 từ)</button>
+        <button class="deck-pill" data-deck="core">📘 Bộ gốc N4 (656 từ)</button>
+        <button class="deck-pill" data-deck="all">📚 Tất cả (753 từ)</button>
+      </div>
+    </section>
+
+    <!-- GLOBAL FILTER BAR (cho Flashcard, Quiz, Match) -->
+    <section id="filterBar" class="filter-bar hidden">
+      <div class="filter-group">
+        <label for="filterPack">Gói 20 từ</label>
+        <select id="filterPack"></select>
+      </div>
+      <div class="filter-group">
+        <label for="filterTopic">Chủ đề</label>
+        <select id="filterTopic"></select>
+      </div>
+      <div class="filter-group">
+        <label for="filterStatus">Trạng thái</label>
+        <select id="filterStatus">
+          <option value="all">Tất cả từ</option>
+          <option value="unmastered">Chưa thuộc (Chưa học + Đang ôn)</option>
+          <option value="new">Chưa học</option>
+          <option value="learning">Đang ôn / Hay sai</option>
+          <option value="mastered">Đã thuộc</option>
+        </select>
+      </div>
+      <div class="filter-summary">
+        <span id="filterCount">656 từ phù hợp</span>
+        <button id="btnResetFilter" class="btn-ghost btn-sm">Đặt lại lọc</button>
+      </div>
+    </section>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+      <!-- 1. DASHBOARD -->
+      <section id="tab-dashboard" class="tab-panel active">
+        <div class="hero-grid">
+          <div class="card progress-hero">
+            <div class="progress-hero-head">
+              <div>
+                <h2>Tiến độ chinh phục N4</h2>
+                <p class="muted">Chia nhỏ thành 38 bài (mỗi bài 20 từ) để học thuộc nhanh và chắc nhất.</p>
+              </div>
+              <div class="big-percent" id="dashPercent">0%</div>
+            </div>
+            <div class="progress-track lg">
+              <div class="progress-fill mastered" id="dashBarMastered" style="width: 0%"></div>
+              <div class="progress-fill learning" id="dashBarLearning" style="width: 0%"></div>
+            </div>
+            <div class="stat-cards-row">
+              <div class="mini-stat">
+                <span class="dot mastered"></span>
+                <div>
+                  <strong id="dashMastered">0</strong>
+                  <span>Đã thuộc</span>
+                </div>
+              </div>
+              <div class="mini-stat">
+                <span class="dot learning"></span>
+                <div>
+                  <strong id="dashLearning">0</strong>
+                  <span>Đang ôn</span>
+                </div>
+              </div>
+              <div class="mini-stat">
+                <span class="dot new"></span>
+                <div>
+                  <strong id="dashNew">656</strong>
+                  <span>Chưa học</span>
+                </div>
+              </div>
+              <div class="mini-stat">
+                <span class="dot accuracy"></span>
+                <div>
+                  <strong id="dashAccuracy">0%</strong>
+                  <span>Độ chính xác Quiz</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card quick-actions">
+            <h3>Bắt đầu nhanh</h3>
+            <button id="btnQuickFlashcard" class="action-btn primary">
+              <span class="action-ico">🃏</span>
+              <div>
+                <strong>Học Flashcard bài tiếp theo</strong>
+                <small id="quickFcDesc">Bài 1 (Từ 1–20)</small>
+              </div>
+            </button>
+            <button id="btnQuickQuiz" class="action-btn accent">
+              <span class="action-ico">🎯</span>
+              <div>
+                <strong>Trắc nghiệm 20 câu chưa thuộc</strong>
+                <small>Kiểm tra nhanh phản xạ nhớ nghĩa</small>
+              </div>
+            </button>
+            <button id="btnQuickReview" class="action-btn warn">
+              <span class="action-ico">🔁</span>
+              <div>
+                <strong>Ôn lại các từ đang yếu / hay sai</strong>
+                <small id="quickReviewDesc">Chưa có từ cần ôn</small>
+              </div>
+            </button>
+            <button id="btnQuickMatch" class="action-btn soft">
+              <span class="action-ico">⚡</span>
+              <div>
+                <strong>Chơi Ghép Thẻ siêu tốc</strong>
+                <small>Ghép 6 cặp Nhật – Việt trong tích tắc</small>
+              </div>
+            </button>
+          </div>
+        </div>
+
+        <div class="card packs-section">
+          <div class="section-head">
+            <div>
+              <h3>Lộ trình 38 bài học (mỗi bài 20 từ)</h3>
+              <p class="muted">Chọn 1 bài để học Flashcard hoặc làm Trắc nghiệm ngay.</p>
+            </div>
+            <div class="pack-legend">
+              <span><i class="dot mastered"></i> Đã thuộc</span>
+              <span><i class="dot learning"></i> Đang học</span>
+            </div>
+          </div>
+          <div id="packsGrid" class="packs-grid"></div>
+        </div>
+      </section>
+
+      <!-- 2. FLASHCARD -->
+      <section id="tab-flashcard" class="tab-panel">
+        <!-- BẢN ĐỒ CHẶNG HỌC -->
+        <div id="fcRoadmap" class="card fc-roadmap">
+          <div class="fc-roadmap-head">
+            <div>
+              <h2>🗺️ Lộ trình Flashcard theo chặng</h2>
+              <p id="fcRoadmapDesc" class="muted">Chia nhỏ từ vựng thành từng chặng ngắn để học thuộc nhanh và đỡ ngợp.</p>
+            </div>
+            <div class="fc-roadmap-actions">
+              <div class="chunk-pills" id="fcChunkGroup" title="Số từ trong mỗi chặng">
+                <button class="pill-opt btn-sm active" data-size="10">10 từ / chặng</button>
+                <button class="pill-opt btn-sm" data-size="15">15 từ / chặng</button>
+                <button class="pill-opt btn-sm" data-size="20">20 từ / chặng</button>
+              </div>
+              <button id="fcContinueStageBtn" class="btn-primary">▶ Học tiếp Chặng 1</button>
+            </div>
+          </div>
+          <div id="fcStagesGrid" class="fc-stages-grid"></div>
+        </div>
+
+        <div id="fcToolbar" class="fc-toolbar card hidden">
+          <button id="fcBackToMap" class="btn-secondary btn-sm">🗺️ Chọn chặng</button>
+          <span id="fcStageBadge" class="badge soft">Chặng 1 / 66</span>
+          <label class="toggle-chip"><input type="checkbox" id="fcShowKana" checked /> <span>Hiện Hiragana</span></label>
+          <label class="toggle-chip"><input type="checkbox" id="fcShowRomaji" /> <span>Hiện Romaji</span></label>
+          <label class="toggle-chip"><input type="checkbox" id="fcAutoSpeak" /> <span>Tự phát âm</span></label>
+          <label class="toggle-chip"><input type="checkbox" id="fcSlowSpeak" /> <span>Đọc chậm</span></label>
+          <label class="toggle-chip"><input type="checkbox" id="fcReverse" /> <span>Đảo Việt → Nhật</span></label>
+          <button id="fcShuffle" class="btn-ghost btn-sm">🔀 Xáo trộn</button>
+        </div>
+
+        <div id="fcEmpty" class="card empty-state hidden">
+          <h3>Không có từ nào khớp bộ lọc</h3>
+          <p class="muted">Hãy đổi Gói bài, Chủ đề hoặc Trạng thái ở thanh lọc phía trên.</p>
+        </div>
+
+        <div id="fcStage" class="fc-stage hidden">
+          <div class="fc-meta-row">
+            <span id="fcCounter" class="badge">1 / 20</span>
+            <span id="fcTopicBadge" class="badge soft">Chủ đề</span>
+            <span id="fcStatusBadge" class="badge status-new">Chưa học</span>
+          </div>
+
+          <div class="progress-track sm">
+            <div id="fcProgressBar" class="progress-fill mastered" style="width: 0%"></div>
+          </div>
+
+          <div class="fc-scene" id="fcScene">
+            <div class="fc-card" id="fcCard">
+              <!-- FRONT -->
+              <div class="fc-face fc-front">
+                <div class="fc-card-top">
+                  <span class="fc-id" id="fcFrontId">#1</span>
+                  <button class="btn-speak" id="fcSpeakFront" title="Nghe phát âm tiếng Nhật (Phím S)">🔊 Nghe</button>
+                </div>
+                <div class="fc-body">
+                  <div class="fc-kana" id="fcFrontKana">だめ</div>
+                  <div class="fc-main-text" id="fcFrontMain">だめ</div>
+                  <div class="fc-romaji" id="fcFrontRomaji">dame</div>
+                </div>
+                <div class="fc-hint">Nhấn vào thẻ hoặc phím <kbd>Space</kbd> để lật</div>
+              </div>
+
+              <!-- BACK -->
+              <div class="fc-face fc-back">
+                <div class="fc-card-top">
+                  <span class="fc-id" id="fcBackId">#1</span>
+                  <button class="btn-speak" id="fcSpeakBack" title="Nghe phát âm tiếng Nhật (Phím S)">🔊 Nghe</button>
+                </div>
+                <div class="fc-body">
+                  <div class="fc-back-jp" id="fcBackJp">だめ</div>
+                  <div class="fc-back-kana" id="fcBackKana">だめ • dame</div>
+                  <div class="fc-meaning" id="fcBackMeaning">Không được; không ổn</div>
+                  <div class="fc-note" id="fcBackNote">💡 だめです = không được</div>
+                  <div class="fc-kanji-box hidden" id="fcKanjiBox"></div>
+                </div>
+                <div class="fc-hint">Đánh giá mức độ nhớ bên dưới để tiếp tục</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="fc-controls">
+            <button id="fcRateAgain" class="rate-btn danger" title="Phím 1">
+              <strong>😵 Chưa nhớ</strong>
+              <small>Ôn lại ngay • Phím 1</small>
+            </button>
+            <button id="fcRateHard" class="rate-btn warn" title="Phím 2">
+              <strong>🤔 Hơi nhớ</strong>
+              <small>Đang học • Phím 2</small>
+            </button>
+            <button id="fcRateGood" class="rate-btn success" title="Phím 3">
+              <strong>😎 Đã thuộc</strong>
+              <small>+10 XP • Phím 3</small>
+            </button>
+          </div>
+
+          <div class="fc-nav-row">
+            <button id="fcPrev" class="btn-ghost">← Thẻ trước</button>
+            <button id="fcFlipBtn" class="btn-secondary">🔄 Lật thẻ (Space)</button>
+            <button id="fcNext" class="btn-ghost">Thẻ sau →</button>
+          </div>
+        </div>
+
+        <div id="fcDone" class="card done-card hidden">
+          <div class="done-emoji">🎉</div>
+          <h2 id="fcDoneTitle">Hoàn thành Chặng!</h2>
+          <p id="fcDoneSummary" class="muted">Bạn đã ôn xong toàn bộ thẻ trong chặng này.</p>
+          <div class="done-actions">
+            <button id="fcNextStage" class="btn-primary">🚀 Sang chặng tiếp theo →</button>
+            <button id="fcToQuiz" class="btn-warn">🎯 Trắc nghiệm chặng này</button>
+            <button id="fcRestart" class="btn-secondary">🔁 Ôn lại chặng này</button>
+            <button id="fcDoneToMap" class="btn-ghost">🗺️ Danh sách chặng</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. QUIZ -->
+      <section id="tab-quiz" class="tab-panel">
+        <!-- QUIZ SETUP -->
+        <div id="quizSetup" class="card quiz-setup">
+          <h2>Thiết lập Trắc nghiệm</h2>
+          <p class="muted">Chọn ôn tổng hợp các chặng Flashcard đã hoàn thành hoặc lấy từ theo bộ lọc phía trên.</p>
+
+          <div class="setup-grid">
+            <div class="setup-box">
+              <label>Nguồn câu hỏi</label>
+              <div class="radio-pills" id="quizSourceGroup">
+                <button class="pill-opt active" data-val="completed_stages">✅ Chặng Flashcard đã hoàn thành</button>
+                <button class="pill-opt" data-val="filter">🎛️ Theo bộ lọc phía trên</button>
+                <button class="pill-opt" data-val="jlpt_traps">⚡ Bẫy thi thật JLPT N4 (24 câu)</button>
+              </div>
+              <div id="quizStagesPicker" class="quiz-stages-picker">
+                <div class="qsp-head">
+                  <span id="qspSummary" class="muted">Đang kiểm tra các chặng đã hoàn thành...</span>
+                  <div class="qsp-actions">
+                    <button id="qspSelectAll" class="btn-ghost btn-sm" type="button">Chọn tất cả</button>
+                    <button id="qspClearAll" class="btn-ghost btn-sm" type="button">Bỏ chọn</button>
+                  </div>
+                </div>
+                <div id="qspChips" class="qsp-chips"></div>
+                <div id="qspEmpty" class="qsp-empty hidden">
+                  <span>Bạn chưa hoàn thành chặng Flashcard nào. Hãy ôn xong ít nhất 1 chặng để mở khóa mục này!</span>
+                  <button id="btnGoFcFromQuiz" class="btn-secondary btn-sm" type="button">🃏 Học Flashcard ngay</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="setup-box">
+              <label>Kiểu câu hỏi</label>
+              <div class="radio-pills" id="quizTypeGroup">
+                <button class="pill-opt active" data-val="jp2vi">Nhật → Nghĩa Việt</button>
+                <button class="pill-opt" data-val="vi2jp">Việt → Tiếng Nhật</button>
+                <button class="pill-opt" data-val="kanji2kana">Kanji → Hiragana</button>
+                <button class="pill-opt" data-val="audio2vi">🔊 Nghe → Nghĩa Việt</button>
+                <button class="pill-opt" data-val="mixed">🎲 Hỗn hợp</button>
+              </div>
+            </div>
+
+            <div class="setup-box">
+              <label>Số lượng câu hỏi</label>
+              <div class="radio-pills" id="quizCountGroup">
+                <button class="pill-opt" data-val="10">10 câu</button>
+                <button class="pill-opt active" data-val="20">20 câu</button>
+                <button class="pill-opt" data-val="30">30 câu</button>
+                <button class="pill-opt" data-val="50">50 câu</button>
+                <button class="pill-opt" data-val="all">Tất cả</button>
+              </div>
+            </div>
+
+            <div class="setup-box">
+              <label>Chế độ chơi</label>
+              <div class="radio-pills" id="quizModeGroup">
+                <button class="pill-opt active" data-val="practice">🌱 Luyện tập (Thoải mái)</button>
+                <button class="pill-opt" data-val="challenge">⚔️ Thử thách (3 mạng ❤️❤️❤️)</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="setup-footer">
+            <span id="quizPoolInfo" class="muted">Đang có 656 từ trong bộ lọc</span>
+            <button id="btnStartQuiz" class="btn-primary btn-lg">🚀 Bắt đầu Trắc nghiệm</button>
+          </div>
+        </div>
+
+        <!-- QUIZ PLAY -->
+        <div id="quizPlay" class="hidden">
+          <div class="quiz-hud card">
+            <div class="hud-item">
+              <span class="hud-label">Câu</span>
+              <strong id="quizProgressText">1 / 20</strong>
+            </div>
+            <div class="hud-item">
+              <span class="hud-label">Điểm</span>
+              <strong id="quizScoreText">0</strong>
+            </div>
+            <div class="hud-item">
+              <span class="hud-label">Combo</span>
+              <strong id="quizComboText">🔥 0</strong>
+            </div>
+            <div class="hud-item" id="quizLivesWrap">
+              <span class="hud-label">Mạng</span>
+              <strong id="quizLivesText">❤️❤️❤️</strong>
+            </div>
+            <div class="hud-item">
+              <span class="hud-label">Thời gian</span>
+              <strong id="quizTimerText">00:00</strong>
+            </div>
+            <button id="btnQuitQuiz" class="btn-ghost btn-sm">✕ Thoát</button>
+          </div>
+
+          <div class="progress-track sm">
+            <div id="quizProgressBar" class="progress-fill mastered" style="width: 0%"></div>
+          </div>
+
+          <div class="card quiz-question-card">
+            <div class="quiz-q-top">
+              <span id="quizQTypeBadge" class="badge soft">Nhật → Việt</span>
+              <span id="quizQTopicBadge" class="badge">Chủ đề</span>
+            </div>
+
+            <div class="quiz-prompt-wrap">
+              <div id="quizPromptSub" class="quiz-prompt-sub"></div>
+              <div id="quizPromptMain" class="quiz-prompt-main">だめ</div>
+              <button id="quizSpeakBtn" class="btn-speak">🔊 Nghe phát âm (S)</button>
+            </div>
+
+            <div id="quizOptions" class="quiz-options"></div>
+
+            <div id="quizFeedback" class="quiz-feedback hidden">
+              <div class="fb-left">
+                <strong id="fbTitle">Chính xác!</strong>
+                <div id="fbDetail" class="fb-detail"></div>
+                <div id="fbKanji" class="fb-kanji hidden"></div>
+              </div>
+              <button id="btnNextQuiz" class="btn-primary">Câu tiếp theo (Enter) →</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- QUIZ RESULT -->
+        <div id="quizResult" class="card quiz-result hidden">
+          <div class="done-emoji" id="resEmoji">🏆</div>
+          <h2 id="resTitle">Hoàn thành Trắc nghiệm!</h2>
+          <div class="res-stats-grid">
+            <div class="res-stat"><strong id="resScore">0</strong><span>Điểm</span></div>
+            <div class="res-stat"><strong id="resAcc">0%</strong><span>Độ chính xác</span></div>
+            <div class="res-stat"><strong id="resMaxCombo">0</strong><span>Combo cao nhất</span></div>
+            <div class="res-stat"><strong id="resTime">00:00</strong><span>Thời gian</span></div>
+          </div>
+
+          <div id="resWrongSection" class="res-wrong-section hidden">
+            <h3>Các từ cần ôn lại (<span id="resWrongCount">0</span>)</h3>
+            <div id="resWrongList" class="wrong-list"></div>
+          </div>
+
+          <div class="done-actions">
+            <button id="btnRetryWrongQuiz" class="btn-warn hidden">🎯 Thi lại các từ sai</button>
+            <button id="btnReviewWrongFc" class="btn-secondary hidden">🃏 Ôn từ sai bằng Flashcard</button>
+            <button id="btnNewQuiz" class="btn-primary">🔁 Chơi ván mới</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. MATCHING GAME -->
+      <section id="tab-match" class="tab-panel">
+        <div class="quiz-hud card">
+          <div class="hud-item">
+            <span class="hud-label">Đã ghép</span>
+            <strong id="matchPairsText">0 / 6</strong>
+          </div>
+          <div class="hud-item">
+            <span class="hud-label">Thời gian</span>
+            <strong id="matchTimerText">0.0s</strong>
+          </div>
+          <div class="hud-item">
+            <span class="hud-label">Lỗi</span>
+            <strong id="matchErrorsText">0</strong>
+          </div>
+          <div class="hud-item">
+            <span class="hud-label">Kỷ lục</span>
+            <strong id="matchBestText">--</strong>
+          </div>
+          <button id="btnNewMatch" class="btn-primary btn-sm">🔀 Ván mới</button>
+        </div>
+
+        <div id="matchBoard" class="match-board"></div>
+
+        <div id="matchDone" class="card done-card hidden">
+          <div class="done-emoji">⚡</div>
+          <h2>Xuất sắc! Đã ghép xong 6 cặp!</h2>
+          <p id="matchDoneText" class="muted"></p>
+          <div class="done-actions">
+            <button id="btnMatchAgain" class="btn-primary">⚡ Chơi ván tiếp theo</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. RADICALS & KANJI -->
+      <section id="tab-radicals" class="tab-panel">
+        <div class="card rad-topbar">
+          <div>
+            <h2>🈳 Học Hán tự N4 qua Bộ thủ</h2>
+            <p class="muted">Phân tích toàn bộ 558 chữ Kanji trong 753 từ N4 theo bộ thủ gốc để nhìn chữ đoán nghĩa cực nhanh.</p>
+          </div>
+          <div class="radio-pills" id="radModeGroup">
+            <button class="pill-opt active" data-val="explore">📚 Khám phá Bộ thủ</button>
+            <button class="pill-opt" data-val="rhyme">🔮 Mẹo vần Hán Việt → Nhật</button>
+            <button class="pill-opt" data-val="game">🎮 Đố nhanh Bộ thủ</button>
+          </div>
+        </div>
+
+        <!-- EXPLORE -->
+        <div id="radExplorePanel">
+          <div class="card rad-search-bar">
+            <input type="search" id="radSearchInput" class="search-input" placeholder="🔍 Tìm bộ thủ (vd: thủy, nước, 氵) hoặc chữ Kanji / Hán Việt (vd: 警, CẢNH)..." />
+            <span id="radCountText" class="muted"></span>
+          </div>
+
+          <div id="radDetailCard" class="card rad-detail hidden">
+            <div class="rad-detail-head">
+              <div class="rad-detail-title">
+                <div class="rad-big-glyph" id="radDetailGlyph">氵</div>
+                <div>
+                  <h3 id="radDetailName">Thủy (氵/水)</h3>
+                  <p id="radDetailMeaning" class="muted">Nghĩa: nước, chất lỏng</p>
+                </div>
+              </div>
+              <div class="rad-detail-actions">
+                <button id="radStudyFc" class="btn-secondary btn-sm">🃏 Học Flashcard bộ này</button>
+                <button id="radStudyQuiz" class="btn-primary btn-sm">🎯 Trắc nghiệm bộ này</button>
+                <button id="radCloseDetail" class="btn-ghost btn-sm">✕ Đóng</button>
+              </div>
+            </div>
+            <div id="radKanjiGrid" class="rad-kanji-grid"></div>
+          </div>
+
+          <div id="radicalsGrid" class="radicals-grid"></div>
+        </div>
+
+        <!-- RADICAL RHYME GUIDE (MẸO VẦN HÁN VIỆT -> ÂM NHẬT) -->
+        <div id="radRhymePanel" class="hidden">
+          <div class="card rad-search-bar">
+            <input type="search" id="rhymeSearchInput" class="search-input" placeholder="🔮 Thử gõ âm Hán Việt (vd: dụng, nhật, minh, phát, trường, kinh...) để xem quy tắc vần & từ N4..." />
+            <span id="rhymeSearchCount" class="muted">12 quy tắc chuyển vần cốt lõi</span>
+          </div>
+          <div id="rhymeQuickResult" class="card rad-detail hidden"></div>
+          <div id="rhymeRulesGrid" class="rhyme-rules-grid"></div>
+        </div>
+
+        <!-- RADICAL MINI GAME -->
+        <div id="radGamePanel" class="card rad-game-card hidden">
+          <div class="rad-game-hud">
+            <span>Điểm: <strong id="radGameScore">0</strong></span>
+            <span>Combo: <strong id="radGameCombo">🔥 0</strong></span>
+            <button id="radGameNext" class="btn-ghost btn-sm">Câu khác →</button>
+          </div>
+          <div class="rad-game-prompt">
+            <div id="radGameSub" class="quiz-prompt-sub">Bộ thủ này có nghĩa là gì?</div>
+            <div id="radGameMain" class="rad-game-glyph">氵</div>
+            <div id="radGameHint" class="muted"></div>
+          </div>
+          <div id="radGameOptions" class="quiz-options"></div>
+          <div id="radGameFb" class="rad-game-fb hidden"></div>
+        </div>
+      </section>
+
+      <!-- 6. GRAMMAR N4 -->
+      <section id="tab-grammar" class="tab-panel">
+        <div class="card rad-topbar">
+          <div>
+            <h2>📐 Ôn tập 60 Cấu trúc Ngữ pháp N4</h2>
+            <p id="gramProgressDesc" class="muted">6 nhóm ngữ pháp cốt lõi kèm cách chia, ví dụ phát âm và bài tập điền câu.</p>
+          </div>
+          <div class="radio-pills" id="gramModeGroup">
+            <button class="pill-opt active" data-val="list">📚 Danh sách & Tra cứu</button>
+            <button class="pill-opt" data-val="flashcard">🃏 Flashcard cấu trúc</button>
+            <button class="pill-opt" data-val="quiz">🎯 Trắc nghiệm điền câu</button>
+          </div>
+        </div>
+
+        <div class="card gram-filter-bar">
+          <select id="gramGroupFilter"></select>
+          <select id="gramStatusFilter">
+            <option value="all">Tất cả trạng thái</option>
+            <option value="unmastered">Chưa thuộc</option>
+            <option value="mastered">Đã thuộc ✅</option>
+          </select>
+          <input type="search" id="gramSearchInput" class="search-input" placeholder="🔍 Tìm cấu trúc (vd: ように, たら, そうだ, thử, mặc dù)..." />
+        </div>
+
+        <!-- GRAMMAR LIST -->
+        <div id="gramListPanel" class="gram-cards-grid"></div>
+
+        <!-- GRAMMAR FLASHCARD -->
+        <div id="gramFcPanel" class="fc-stage hidden">
+          <div class="fc-meta-row">
+            <span id="gramFcCounter" class="badge">1 / 60</span>
+            <span id="gramFcGroup" class="badge soft">Nhóm</span>
+            <button id="gramFcShuffle" class="btn-ghost btn-sm">🔀 Xáo trộn</button>
+          </div>
+          <div class="fc-scene">
+            <div class="fc-card" id="gramFcCard">
+              <div class="fc-face fc-front">
+                <div class="fc-card-top">
+                  <span class="fc-id" id="gramFcId">#1</span>
+                  <button type="button" class="btn-speak" id="gramFcSpeakFront">🔊 Nghe ví dụ</button>
+                </div>
+                <div class="fc-body">
+                  <div class="fc-kana" id="gramFcForm">Vて + みる</div>
+                  <div class="fc-main-text" id="gramFcPattern">～てみる</div>
+                </div>
+                <div class="fc-hint">Nhấn vào thẻ để xem nghĩa, ví dụ và mẹo nhớ</div>
+              </div>
+              <div class="fc-face fc-back">
+                <div class="fc-card-top">
+                  <span class="fc-id" id="gramFcBackId">#1</span>
+                  <button type="button" class="btn-speak" id="gramFcSpeakBack">🔊 Nghe ví dụ</button>
+                </div>
+                <div class="fc-body">
+                  <div class="fc-meaning" id="gramFcMeaning">Thử làm gì đó</div>
+                  <div class="gram-fc-ex">
+                    <div class="jp" id="gramFcExJp"></div>
+                    <div class="muted" id="gramFcExKana"></div>
+                    <div id="gramFcExVi"></div>
+                  </div>
+                  <div class="fc-note" id="gramFcNote"></div>
+                </div>
+                <div class="fc-hint">Đánh giá bên dưới để sang mẫu tiếp theo</div>
+              </div>
+            </div>
+          </div>
+          <div class="fc-controls" style="grid-template-columns: repeat(2, 1fr);">
+            <button id="gramFcAgain" class="rate-btn danger"><strong>😵 Chưa nhớ</strong><small>Ôn lại sau</small></button>
+            <button id="gramFcGood" class="rate-btn success"><strong>😎 Đã thuộc</strong><small>+10 XP</small></button>
+          </div>
+          <div class="fc-nav-row">
+            <button id="gramFcPrev" class="btn-ghost">← Mẫu trước</button>
+            <button id="gramFcFlip" class="btn-secondary">🔄 Lật thẻ</button>
+            <button id="gramFcNext" class="btn-ghost">Mẫu sau →</button>
+          </div>
+        </div>
+
+        <!-- GRAMMAR FILL-IN-THE-BLANK QUIZ -->
+        <div id="gramQuizPanel" class="card rad-game-card hidden">
+          <div class="rad-game-hud">
+            <span>Câu: <strong id="gramQProgress">1 / 10</strong></span>
+            <span>Điểm: <strong id="gramQScore">0</strong></span>
+            <span>Combo: <strong id="gramQCombo">🔥 0</strong></span>
+            <button id="gramQRestart" class="btn-ghost btn-sm">🔁 Đề mới</button>
+          </div>
+          <div class="quiz-prompt-wrap">
+            <span id="gramQGroupBadge" class="badge soft">Nhóm ngữ pháp</span>
+            <div id="gramQSentence" class="gram-q-sentence jp"></div>
+            <div id="gramQVi" class="muted"></div>
+          </div>
+          <div id="gramQOptions" class="quiz-options"></div>
+          <div id="gramQFb" class="quiz-feedback hidden">
+            <div class="fb-left">
+              <strong id="gramQFbTitle"></strong>
+              <div id="gramQFbDetail" class="fb-detail"></div>
+            </div>
+            <button id="gramQNextBtn" class="btn-primary">Câu tiếp →</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 7. VOCABULARY LIST -->
+      <section id="tab-list" class="tab-panel">
+        <div class="card list-controls">
+          <input type="search" id="searchInput" class="search-input" placeholder="🔍 Tìm theo Kanji, Hiragana, Romaji hoặc nghĩa tiếng Việt..." />
+          <select id="listTopicFilter"></select>
+          <select id="listStatusFilter">
+            <option value="all">Tất cả trạng thái</option>
+            <option value="new">Chưa học</option>
+            <option value="learning">Đang ôn</option>
+            <option value="mastered">Đã thuộc</option>
+          </select>
+          <div class="list-io-btns">
+            <button id="btnExportData" class="btn-ghost btn-sm" title="Sao lưu tiến độ ra file JSON">⬇️ Sao lưu</button>
+            <label class="btn-ghost btn-sm file-label" title="Khôi phục tiến độ từ file JSON">
+              ⬆️ Khôi phục
+              <input type="file" id="importDataInput" accept=".json" hidden />
+            </label>
+            <button id="btnResetProgress" class="btn-danger-ghost btn-sm">🗑️ Xóa tiến độ</button>
+          </div>
+        </div>
+
+        <div class="card list-table-card">
+          <div class="list-meta">
+            <span id="listResultCount">Hiển thị 656 từ</span>
+            <div class="pagination" id="listPagination"></div>
+          </div>
+          <div class="table-wrap">
+            <table class="vocab-table">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Tiếng Nhật</th>
+                  <th>Hiragana / Romaji</th>
+                  <th>Nghĩa tiếng Việt</th>
+                  <th>Mẹo nhớ / Ví dụ</th>
+                  <th>Chủ đề</th>
+                  <th>Trạng thái</th>
+                </tr>
+              </thead>
+              <tbody id="vocabTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- MODAL SỔ TAY GIẢI ĐỀ JLPT N4 -->
+  <div id="jlptModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card card">
+      <div class="modal-head">
+        <div>
+          <h2>⚡ Sổ tay 5 Công thức Giải đề JLPT N4</h2>
+          <p class="muted">Đọc lướt 30 giây trước khi làm bài để né sạch bẫy đề thi thật.</p>
+        </div>
+        <button id="btnCloseJlptModal" class="icon-btn" title="Đóng (Esc)">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="jlpt-tip-card">
+          <h4>1. Phân biệt ON/KUN, Trường âm <code>う</code> & Biến âm ngắt <code>っ</code></h4>
+          <ul>
+            <li><strong>2+ Kanji dính nhau</strong> → 90% đọc <strong>Âm ON</strong> (áp quy tắc vần Hán Việt). <strong>1 Kanji + Hiragana</strong> → 90% đọc <strong>Âm KUN</strong>.</li>
+            <li><strong>Bẫy trường âm <code>う</code></strong>: Hán Việt đuôi <strong>-ng, -p, -ao, -âu, -iêu</strong> → <strong>CÓ trường âm</strong> (<code>工 こう</code>, <code>料 りょう</code>, <code>集 しゅう</code>). Âm ngắn (<code>予 よ</code>, <code>旅 りょ</code>, <code>所 しょ</code>) → <strong>KHÔNG trường âm</strong> (<code>予約 よやく</code>, <code>旅行 りょこう</code>).</li>
+            <li><strong>Biến âm <code>っ</code></strong>: Chữ 1 đuôi <code>つ/ち/く</code> + Chữ 2 hàng <code>k/s/t/h</code> → thành <code>っ</code> (hàng <code>h → p</code>): <code>出発 しゅっぱつ</code>, <code>特急 とっきゅう</code>, <code>発表 はっぴょう</code>, <code>失敗 しっぱい</code>.</li>
+          </ul>
+        </div>
+        <div class="jlpt-tip-card">
+          <h4>2. Tự động từ (<code>が</code>) vs Tha động từ (<code>を</code>) trong 2 giây</h4>
+          <ul>
+            <li>Đuôi <strong><code>～す</code> (-su)</strong> → <strong>100% Tha động từ (<code>を</code>)</strong>: <code>直す, 治す, 壊す, 落とす, 渡す, 返す, 消す</code>.</li>
+            <li>Đuôi <strong><code>～まる / ～かる / ～わる</code> (-aru)</strong> → <strong>Tự động từ (<code>が</code>)</strong>: <code>閉まる, 止まる, 集まる, 決まる, 始まる</code>.</li>
+            <li>Đuôi <strong><code>～める / ～ける</code> (-eru)</strong> tương ứng → <strong>Tha động từ (<code>を</code>)</strong>: <code>閉める, 止める, 集める, 決める, 始める</code>.</li>
+          </ul>
+        </div>
+        <div class="jlpt-tip-card">
+          <h4>3. Cặp từ khóa bắt cặp Ngữ pháp N4</h4>
+          <ul>
+            <li><code>～によると</code> (Theo nguồn tin) ➔ cuối câu chốt <strong><code>～そうだ</code></strong> (nghe nói).</li>
+            <li><code>いくら</code> (Dù bao nhiêu) ➔ giữa câu chốt <strong><code>～ても / ～でも</code></strong>.</li>
+            <li><code>～ほど</code> (so sánh) ➔ cuối câu 99% là <strong>phủ định (<code>～ない</code>)</strong>.</li>
+            <li>Trước chỗ trống là <strong>Thể khả năng / Tự động từ / <code>Vない</code></strong> ➔ chọn <strong><code>ように</code></strong> (không chọn <code>ために</code>).</li>
+            <li>Kết quả tốt ➔ <strong><code>おかげで</code></strong>; Kết quả xấu ➔ <strong><code>せいで</code></strong>. Người trên ➔ <strong><code>おVになる</code></strong>; Bản thân ➔ <strong><code>おVする</code></strong>.</li>
+          </ul>
+        </div>
+        <div class="jlpt-tip-card">
+          <h4>4. Mẹo Đọc hiểu & Nghe hiểu N4</h4>
+          <ul>
+            <li><strong>Đọc hiểu</strong>: Đọc câu hỏi trước → dò các từ "bẻ lái" <code>しかし / でも / つまり / ですから</code> — ý chính tác giả nằm ngay phía sau.</li>
+            <li><strong>Nghe hiểu</strong>: Cảnh giác người Nhật đổi ý ở cuối đoạn! Nghe kỹ tín hiệu chốt: <code>あ、やっぱり…</code>, <code>じゃあ、そうしましょう</code>, <code>まず / 初めに</code>.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button id="btnPracticeTrapsFromModal" class="btn-primary">⚡ Luyện ngay 24 câu bẫy JLPT N4</button>
+        <button id="btnCloseJlptModal2" class="btn-ghost">Đóng</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="analytics.js"></script>
+  <script src="data/vocab.js"></script>
+  <script src="data/kanji.js"></script>
+  <script src="data/grammar.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
