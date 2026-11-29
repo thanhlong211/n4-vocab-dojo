@@ -1,6 +1,6 @@
 // Cấu hình Google Analytics 4 (GA4) cho N4 Vocab Dojo
 // Hướng dẫn: Tạo Property tại https://analytics.google.com và dán Measurement ID vào dưới đây (VD: 'G-ABC123XYZ0')
-const GA_MEASUREMENT_ID = '';
+const GA_MEASUREMENT_ID = 'G-EFS2LKFVVM';
 
 (function initAnalytics() {
   window.dataLayer = window.dataLayer || [];
