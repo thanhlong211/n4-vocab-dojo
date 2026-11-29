@@ -28,6 +28,14 @@
   }
 
   const vocabById = new Map(VOCAB.map((v) => [v.id, v]));
+  // Ánh xạ chuẩn Kanji -> Hiragana để iPhone, Android và Windows đọc giống hệt nhau 100%
+  const kanaByJp = new Map();
+  VOCAB.forEach((v) => {
+    if (v.jp && v.kana && !kanaByJp.has(v.jp)) kanaByJp.set(v.jp, v.kana);
+  });
+  GRAMMAR.forEach((g) => {
+    if (g.exJp && g.exKana && !kanaByJp.has(g.exJp)) kanaByJp.set(g.exJp, g.exKana);
+  });
   const CORE_VOCAB = VOCAB.filter((v) => v.id <= 656);
   const COMMON_VOCAB = COMMON_IDS.map((id) => vocabById.get(id)).filter(Boolean);
 
@@ -415,10 +423,8 @@
     const voices = window.speechSynthesis.getVoices() || [];
     const jaVoices = voices.filter((v) => v.lang && v.lang.toLowerCase().startsWith('ja'));
     if (jaVoices.length === 0) return null;
-    // Ưu tiên giọng tự nhiên nhất: Kyoko/O-Ren (iOS), Nanami Natural (Edge), Google 日本語 (Chrome)
     cachedJaVoice =
-      jaVoices.find((v) => /kyoko|o-ren|nanami|google/i.test(v.name)) ||
-      jaVoices.find((v) => /hattori|haruka|ayumi|ichiro/i.test(v.name)) ||
+      jaVoices.find((v) => /kyoko|o-ren|hattori|google|nanami|haruka|ayumi/i.test(v.name)) ||
       jaVoices[0];
     return cachedJaVoice;
   }
@@ -465,19 +471,11 @@
     tryPlay(0);
   }
 
-  // Bảng tra nhanh kana theo jp để đảm bảo Windows & điện thoại luôn đọc ĐÚNG 100% cách đọc N4 (không bị Windows đoán nhầm Kanji đa âm)
-  const kanaByJp = new Map();
-  VOCAB.forEach((v) => {
-    if (v.jp && v.kana && !kanaByJp.has(v.jp)) kanaByJp.set(v.jp, v.kana);
-  });
-
-  function speakJP(text, slow = false, explicitKana = '') {
-    if (!text && !explicitKana) return;
-    // Nếu có cách đọc Hiragana chuẩn của từ N4 -> dùng Hiragana trên Windows/non-iOS (và các từ chứa số/chữ Latinh) để tránh đọc sai Kanji
-    const resolvedKana = explicitKana || kanaByJp.get(text) || '';
-    const useKana = Boolean(resolvedKana) && (!isIOS || /[0-9A-Za-z]/.test(text));
-    const raw = useKana ? resolvedKana : (text || resolvedKana);
-    const cleaned = raw.replace(/[～〜・]/g, ' ').trim();
+  function speakJP(text, slow = false) {
+    if (!text) return;
+    // Luôn ưu tiên đọc bằng Hiragana chuẩn (nếu có trong kho) để iPhone & Windows đọc y hệt nhau
+    const canonical = kanaByJp.get(text) || text;
+    const cleaned = canonical.replace(/[～〜・]/g, ' ').trim();
     if (!cleaned) return;
 
     const voice = cachedJaVoice || loadJaVoice();
@@ -2751,11 +2749,11 @@
     });
     $('wlSpeakBtn').addEventListener('click', () => {
       const w = vocabById.get(activeLookupWordId);
-      if (w) speakJP(w.jp, false, w.kana);
+      if (w) speakJP(w.jp, false);
     });
     $('wlSlowSpeakBtn').addEventListener('click', () => {
       const w = vocabById.get(activeLookupWordId);
-      if (w) speakJP(w.jp, true, w.kana);
+      if (w) speakJP(w.jp, true);
     });
     $('wlKanjiParts').addEventListener('click', (e) => {
       const kBtn = e.target.closest('[data-speak-kanji]');
