@@ -1710,6 +1710,18 @@ kbd {
   border-radius: 8px;
 }
 
+.gram-particle-tip {
+  display: inline-block;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--accent);
+  background: rgba(56, 189, 248, 0.12);
+  border: 1px solid rgba(56, 189, 248, 0.32);
+  padding: 4px 10px;
+  border-radius: 8px;
+  line-height: 1.4;
+}
+
 .gram-meaning {
   font-size: 1rem;
   font-weight: 700;

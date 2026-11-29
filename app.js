@@ -7,6 +7,7 @@
   const KANJI = window.KANJI_DATA || {};
   const KANJI_READINGS = window.KANJI_READINGS || {};
   const GRAMMAR = window.GRAMMAR_DATA || [];
+  const GRAMMAR_PARTICLES = window.GRAMMAR_PARTICLES || {};
   const JLPT_TRAPS = window.JLPT_TRAP_QUESTIONS || [];
   const STORAGE_KEY = 'n4_vocab_dojo_v1';
   const track = (name, params = {}) => {
@@ -2202,6 +2203,7 @@
             </button>
           </div>
           <div><span class="gram-form">📐 ${escapeHtml(g.form)}</span></div>
+          ${GRAMMAR_PARTICLES[g.id] ? `<div><span class="gram-particle-tip">🏷️ Trợ từ / Dấu hiệu: ${escapeHtml(GRAMMAR_PARTICLES[g.id])}</span></div>` : ''}
           <div class="gram-meaning">${escapeHtml(g.meaning)}</div>
           <div class="gram-example">
             <div class="gram-ex-row">
@@ -2250,7 +2252,8 @@
     $('gramFcExJp').textContent = g.exJp;
     $('gramFcExKana').textContent = g.exKana;
     $('gramFcExVi').textContent = g.exVi;
-    $('gramFcNote').textContent = `💡 ${g.note}`;
+    const pTip = GRAMMAR_PARTICLES[g.id];
+    $('gramFcNote').textContent = pTip ? `🏷️ ${pTip}  •  💡 ${g.note}` : `💡 ${g.note}`;
   }
 
   function startGrammarQuiz() {
@@ -2319,7 +2322,8 @@
     fb.classList.remove('hidden', 'is-wrong');
     if (!ok) fb.classList.add('is-wrong');
     $('gramQFbTitle').textContent = ok ? '✅ Chính xác!' : `❌ Đáp án đúng: ${g.qAnswer}`;
-    $('gramQFbDetail').innerHTML = `<strong>${escapeHtml(g.pattern)}</strong> (${escapeHtml(g.form)}) = <strong>${escapeHtml(g.meaning)}</strong><br/>💡 ${escapeHtml(g.note)}`;
+    const pTip = GRAMMAR_PARTICLES[g.id];
+    $('gramQFbDetail').innerHTML = `<strong>${escapeHtml(g.pattern)}</strong> (${escapeHtml(g.form)}) = <strong>${escapeHtml(g.meaning)}</strong>${pTip ? `<br/>🏷️ <strong style="color:var(--accent)">Trợ từ / Dấu hiệu:</strong> ${escapeHtml(pTip)}` : ''}<br/>💡 ${escapeHtml(g.note)}`;
     speakJP(fullSentence, false);
   }
 
