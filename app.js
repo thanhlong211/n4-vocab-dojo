@@ -5,6 +5,7 @@
   const COMMON_IDS = window.COMMON_VOCAB_IDS || [];
   const RADICALS = window.RADICALS_DATA || {};
   const KANJI = window.KANJI_DATA || {};
+  const KANJI_READINGS = window.KANJI_READINGS || {};
   const GRAMMAR = window.GRAMMAR_DATA || [];
   const JLPT_TRAPS = window.JLPT_TRAP_QUESTIONS || [];
   const STORAGE_KEY = 'n4_vocab_dojo_v1';
@@ -473,8 +474,8 @@
 
   function speakJP(text, slow = false) {
     if (!text) return;
-    // Luôn ưu tiên đọc bằng Hiragana chuẩn (nếu có trong kho) để iPhone & Windows đọc y hệt nhau
-    const canonical = kanaByJp.get(text) || text;
+    // Luôn ưu tiên đọc bằng Hiragana chuẩn (từ vựng HOẶC chữ Kanji lẻ) để iPhone & Windows đọc y hệt nhau 100%
+    const canonical = kanaByJp.get(text) || KANJI_READINGS[text] || text;
     const cleaned = canonical.replace(/[～〜・]/g, ' ').trim();
     if (!cleaned) return;
 
@@ -1752,15 +1753,17 @@
       const words = (wordsByKanji[k] || []).slice(0, 5);
       const isHighlight = q && `${k} ${hv} ${m}`.toLowerCase().includes(q);
       const rhyme = typeof window.getHvRhymeRule === 'function' ? window.getHvRhymeRule(hv) : null;
+      const reading = KANJI_READINGS[k] || '';
       return `
         <div class="rad-kanji-card" style="${isHighlight ? 'border-color: var(--primary);' : ''}">
           <div class="rad-kc-top">
-            <button type="button" class="rad-kc-glyph-btn" data-speak-kanji="${k}" title="Bấm để nghe phát âm chữ ${k}">${k}</button>
+            <button type="button" class="rad-kc-glyph-btn" data-speak-kanji="${k}" title="Nghe phát âm chuẩn: ${escapeHtml(reading || k)}">${k}</button>
             <div style="flex:1; min-width:0;">
               <div>
                 <strong class="kanji-hv">${escapeHtml(hv)}</strong> — <strong>${escapeHtml(m)}</strong>
                 ${rhyme ? `<span class="rhyme-badge">${escapeHtml(rhyme.jpHint)}</span>` : ''}
               </div>
+              ${reading ? `<div class="jp" style="font-size:0.8rem; color:var(--accent); font-weight:700;">🔊 ${escapeHtml(reading)}</div>` : ''}
               <div class="rad-kc-parts">${escapeHtml(parts)}</div>
             </div>
           </div>
@@ -2066,7 +2069,8 @@
     $('kfcFrontHint').textContent = `Chữ Kanji lẻ #${kfc.index + 1} • Bộ ${rk}`;
     $('kfcGlyph').textContent = k;
     $('kfcBackRad').textContent = `Bộ ${rk} ${rInfo ? rInfo.name : ''}`;
-    $('kfcBackHv').innerHTML = `${k} — <span class="kanji-hv">${escapeHtml(hv)}</span> ${rhyme ? `<span class="rhyme-badge">🔮 ${escapeHtml(rhyme.jpHint)}</span>` : ''}`;
+    const kReading = KANJI_READINGS[k] || '';
+    $('kfcBackHv').innerHTML = `${k} — <span class="kanji-hv">${escapeHtml(hv)}</span> ${kReading ? `<span class="jp" style="font-size:0.95rem; color:var(--accent);">(${escapeHtml(kReading)})</span>` : ''} ${rhyme ? `<span class="rhyme-badge">🔮 ${escapeHtml(rhyme.jpHint)}</span>` : ''}`;
     $('kfcBackMeaning').textContent = m;
     $('kfcBackParts').textContent = `🧩 ${parts}`;
     $('kfcBackWords').innerHTML = words.map((w) => `
