@@ -202,6 +202,9 @@
     perPage: 50
   };
 
+  const isIOS = /iP(hone|ad|od)/i.test(navigator.userAgent) ||
+    (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+
   // --- AUDIO (Web Audio API) ---
   let audioCtx = null;
   function ensureAudioCtx() {
@@ -214,7 +217,10 @@
     return audioCtx;
   }
 
-  document.addEventListener('pointerdown', ensureAudioCtx, { once: true });
+  // Trên iOS không mở AudioContext sẵn để tránh xung đột sample rate gây rè giọng đọc
+  if (!isIOS) {
+    document.addEventListener('pointerdown', ensureAudioCtx, { once: true });
+  }
 
   function playTone(freq, duration = 0.14, type = 'sine', gainVal = 0.18, endFreq = null) {
     if (!state.sound) return;
@@ -409,11 +415,9 @@
     spawnSakugaBurst(e.clientX, e.clientY, 7, false);
   });
 
-  // --- SPEECH (Japanese TTS: tối ưu chuyên sâu cho iPhone/iOS Safari + Android/Desktop) ---
-  const isIOS = /iP(hone|ad|od)/i.test(navigator.userAgent) ||
-    (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  // --- SPEECH (Japanese TTS: chống rè/giật trên iPhone + đồng nhất iOS & Windows) ---
   let cachedJaVoice = null;
-  let activeUtterance = null; // Giữ reference tránh Safari iOS GC cắt cụt âm giữa chừng
+  let activeUtterance = null;
   const sharedTtsAudio = typeof Audio !== 'undefined' ? new Audio() : null;
   if (sharedTtsAudio) {
     sharedTtsAudio.playsInline = true;
@@ -426,7 +430,6 @@
     const jaVoices = voices.filter((v) => v.lang && v.lang.toLowerCase().startsWith('ja'));
     if (jaVoices.length === 0) return null;
     if (isIOS) {
-      // Trên iPhone: ưu tiên giọng Kyoko localService (tránh giọng Siri chưa tải gây lỗi/im lặng)
       cachedJaVoice =
         jaVoices.find((v) => /kyoko/i.test(v.name) && v.localService) ||
         jaVoices.find((v) => /kyoko/i.test(v.name)) ||
@@ -447,8 +450,52 @@
     };
   }
 
-  function speakViaOnlineTTS(text, slow = false) {
-    if (!sharedTtsAudio) return;
+  function speakViaWebSpeech(cleaned, slow = false) {
+    if (!('speechSynthesis' in window)) return false;
+    try {
+      // Trên iOS: tạm dừng AudioContext để nhả AVAudioSession, tránh rè/vỡ tiếng 100%
+      if (isIOS && audioCtx && audioCtx.state === 'running') {
+        audioCtx.suspend().catch(() => {});
+      }
+      const synth = window.speechSynthesis;
+      const voice = cachedJaVoice || loadJaVoice();
+      const doSpeak = () => {
+        const utter = new SpeechSynthesisUtterance(cleaned);
+        activeUtterance = utter;
+        if (voice) utter.voice = voice;
+        utter.lang = 'ja-JP';
+        utter.pitch = 1.0;
+        utter.rate = slow ? 0.55 : 1.0;
+        utter.volume = 1.0;
+        utter.onend = () => {
+          if (activeUtterance === utter) activeUtterance = null;
+        };
+        utter.onerror = (ev) => {
+          if (activeUtterance === utter) activeUtterance = null;
+          if (ev && (ev.error === 'canceled' || ev.error === 'interrupted')) return;
+        };
+        if (synth.paused) synth.resume();
+        synth.speak(utter);
+      };
+
+      if (isIOS) {
+        if (synth.speaking || synth.pending) synth.cancel();
+        doSpeak();
+      } else {
+        synth.cancel();
+        setTimeout(doSpeak, 30);
+      }
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function speakViaOnlineTTS(text, slow = false, fallbackToWebSpeech = false) {
+    if (!sharedTtsAudio) {
+      if (fallbackToWebSpeech) speakViaWebSpeech(text, slow);
+      return;
+    }
     const encoded = encodeURIComponent(text);
     const speedParam = slow ? '&ttsspeed=0.24' : '';
     const urls = [
@@ -458,7 +505,11 @@
 
     const tryPlay = (idx) => {
       if (idx >= urls.length) {
-        showToast('Không phát được giọng đọc (trên iPhone hãy tắt chế độ Im lặng hoặc mở bằng Safari).');
+        if (fallbackToWebSpeech) {
+          speakViaWebSpeech(text, slow);
+        } else {
+          showToast('Không phát được giọng đọc (kiểm tra mạng hoặc tắt chế độ Im lặng trên iPhone).');
+        }
         return;
       }
       try {
@@ -484,51 +535,23 @@
 
   function speakJP(text, slow = false) {
     if (!text) return;
-    // Luôn ưu tiên đọc bằng Hiragana chuẩn (từ vựng HOẶC chữ Kanji lẻ) để iPhone & Windows đọc y hệt nhau 100%
     const canonical = kanaByJp.get(text) || KANJI_READINGS[text] || text;
     const cleaned = canonical.replace(/[～〜・]/g, ' ').trim();
     if (!cleaned) return;
 
-    const voice = cachedJaVoice || loadJaVoice();
-
-    if ('speechSynthesis' in window && (isIOS || voice)) {
-      try {
-        const synth = window.speechSynthesis;
-        const doSpeak = () => {
-          const utter = new SpeechSynthesisUtterance(cleaned);
-          activeUtterance = utter;
-          if (voice) utter.voice = voice;
-          utter.lang = 'ja-JP';
-          utter.pitch = 1.0;
-          // iOS 17+ có thể giật nếu rate < 0.5 -> giữ 0.55 cho chậm mượt vs 1.0 cho thường
-          utter.rate = slow ? 0.55 : 1.0;
-          utter.volume = 1.0;
-          utter.onend = () => {
-            if (activeUtterance === utter) activeUtterance = null;
-          };
-          utter.onerror = (ev) => {
-            if (activeUtterance === utter) activeUtterance = null;
-            if (ev && (ev.error === 'canceled' || ev.error === 'interrupted')) return;
-            if (!isIOS) speakViaOnlineTTS(cleaned, slow);
-          };
-          if (synth.paused) synth.resume();
-          synth.speak(utter);
-        };
-
-        if (isIOS) {
-          // Chỉ cancel khi thực sự đang đọc để tránh bug treo hàng đợi trên iOS Safari
-          if (synth.speaking || synth.pending) synth.cancel();
-          doSpeak();
-        } else {
-          synth.cancel();
-          setTimeout(doSpeak, 30);
-        }
-        return;
-      } catch (_) {}
+    // Trên iPhone: ưu tiên Online TTS MP3 trong trẻo (không bao giờ bị xung đột AVAudioSession gây rè/giật!)
+    // Nếu mất mạng sẽ tự động chuyển về Web Speech (đã suspend AudioContext).
+    if (isIOS) {
+      speakViaOnlineTTS(cleaned, slow, true);
+      return;
     }
 
-    // Máy tính chưa cài gói tiếng Nhật -> tự động dùng giọng đọc tiếng Nhật online
-    speakViaOnlineTTS(cleaned, slow);
+    const voice = cachedJaVoice || loadJaVoice();
+    if (voice && 'speechSynthesis' in window) {
+      if (speakViaWebSpeech(cleaned, slow)) return;
+    }
+
+    speakViaOnlineTTS(cleaned, slow, false);
   }
 
   // --- STORAGE ---
