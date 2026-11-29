@@ -415,8 +415,10 @@
     const voices = window.speechSynthesis.getVoices() || [];
     const jaVoices = voices.filter((v) => v.lang && v.lang.toLowerCase().startsWith('ja'));
     if (jaVoices.length === 0) return null;
+    // Ưu tiên giọng tự nhiên nhất: Kyoko/O-Ren (iOS), Nanami Natural (Edge), Google 日本語 (Chrome)
     cachedJaVoice =
-      jaVoices.find((v) => /kyoko|o-ren|hattori|google|nanami|haruka|ayumi/i.test(v.name)) ||
+      jaVoices.find((v) => /kyoko|o-ren|nanami|google/i.test(v.name)) ||
+      jaVoices.find((v) => /hattori|haruka|ayumi|ichiro/i.test(v.name)) ||
       jaVoices[0];
     return cachedJaVoice;
   }
@@ -463,9 +465,19 @@
     tryPlay(0);
   }
 
-  function speakJP(text, slow = false) {
-    if (!text) return;
-    const cleaned = text.replace(/[～〜・]/g, ' ').trim();
+  // Bảng tra nhanh kana theo jp để đảm bảo Windows & điện thoại luôn đọc ĐÚNG 100% cách đọc N4 (không bị Windows đoán nhầm Kanji đa âm)
+  const kanaByJp = new Map();
+  VOCAB.forEach((v) => {
+    if (v.jp && v.kana && !kanaByJp.has(v.jp)) kanaByJp.set(v.jp, v.kana);
+  });
+
+  function speakJP(text, slow = false, explicitKana = '') {
+    if (!text && !explicitKana) return;
+    // Nếu có cách đọc Hiragana chuẩn của từ N4 -> dùng Hiragana trên Windows/non-iOS (và các từ chứa số/chữ Latinh) để tránh đọc sai Kanji
+    const resolvedKana = explicitKana || kanaByJp.get(text) || '';
+    const useKana = Boolean(resolvedKana) && (!isIOS || /[0-9A-Za-z]/.test(text));
+    const raw = useKana ? resolvedKana : (text || resolvedKana);
+    const cleaned = raw.replace(/[～〜・]/g, ' ').trim();
     if (!cleaned) return;
 
     const voice = cachedJaVoice || loadJaVoice();
@@ -2739,11 +2751,11 @@
     });
     $('wlSpeakBtn').addEventListener('click', () => {
       const w = vocabById.get(activeLookupWordId);
-      if (w) speakJP(w.jp, false);
+      if (w) speakJP(w.jp, false, w.kana);
     });
     $('wlSlowSpeakBtn').addEventListener('click', () => {
       const w = vocabById.get(activeLookupWordId);
-      if (w) speakJP(w.jp, true);
+      if (w) speakJP(w.jp, true, w.kana);
     });
     $('wlKanjiParts').addEventListener('click', (e) => {
       const kBtn = e.target.closest('[data-speak-kanji]');
