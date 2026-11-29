@@ -409,10 +409,11 @@
     spawnSakugaBurst(e.clientX, e.clientY, 7, false);
   });
 
-  // --- SPEECH (Japanese TTS: tối ưu đặc biệt cho iPhone/iOS Safari + Android/Desktop) ---
+  // --- SPEECH (Japanese TTS: tối ưu chuyên sâu cho iPhone/iOS Safari + Android/Desktop) ---
   const isIOS = /iP(hone|ad|od)/i.test(navigator.userAgent) ||
     (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   let cachedJaVoice = null;
+  let activeUtterance = null; // Giữ reference tránh Safari iOS GC cắt cụt âm giữa chừng
   const sharedTtsAudio = typeof Audio !== 'undefined' ? new Audio() : null;
   if (sharedTtsAudio) {
     sharedTtsAudio.playsInline = true;
@@ -424,8 +425,17 @@
     const voices = window.speechSynthesis.getVoices() || [];
     const jaVoices = voices.filter((v) => v.lang && v.lang.toLowerCase().startsWith('ja'));
     if (jaVoices.length === 0) return null;
+    if (isIOS) {
+      // Trên iPhone: ưu tiên giọng Kyoko localService (tránh giọng Siri chưa tải gây lỗi/im lặng)
+      cachedJaVoice =
+        jaVoices.find((v) => /kyoko/i.test(v.name) && v.localService) ||
+        jaVoices.find((v) => /kyoko/i.test(v.name)) ||
+        jaVoices.find((v) => v.localService) ||
+        null;
+      return cachedJaVoice;
+    }
     cachedJaVoice =
-      jaVoices.find((v) => /kyoko|o-ren|hattori|google|nanami|haruka|ayumi/i.test(v.name)) ||
+      jaVoices.find((v) => /google|nanami|haruka|ayumi|kyoko/i.test(v.name)) ||
       jaVoices[0];
     return cachedJaVoice;
   }
@@ -481,29 +491,36 @@
 
     const voice = cachedJaVoice || loadJaVoice();
 
-    // Trên iPhone/iPad: PHẢI gọi speechSynthesis.speak() ĐỒNG BỘ ngay trong tap (không dùng setTimeout)
-    // và iOS luôn có sẵn giọng ja-JP kể cả khi getVoices() trả rỗng lần đầu!
     if ('speechSynthesis' in window && (isIOS || voice)) {
       try {
+        const synth = window.speechSynthesis;
         const doSpeak = () => {
           const utter = new SpeechSynthesisUtterance(cleaned);
+          activeUtterance = utter;
           if (voice) utter.voice = voice;
           utter.lang = 'ja-JP';
-          utter.rate = slow ? (isIOS ? 0.45 : 0.55) : (isIOS ? 1.0 : 1.0);
+          utter.pitch = 1.0;
+          // iOS 17+ có thể giật nếu rate < 0.5 -> giữ 0.55 cho chậm mượt vs 1.0 cho thường
+          utter.rate = slow ? 0.55 : 1.0;
           utter.volume = 1.0;
+          utter.onend = () => {
+            if (activeUtterance === utter) activeUtterance = null;
+          };
           utter.onerror = (ev) => {
-            // Bỏ qua lỗi 'canceled'/'interrupted' khi người dùng bấm nghe từ khác liên tiếp
+            if (activeUtterance === utter) activeUtterance = null;
             if (ev && (ev.error === 'canceled' || ev.error === 'interrupted')) return;
             if (!isIOS) speakViaOnlineTTS(cleaned, slow);
           };
-          window.speechSynthesis.speak(utter);
+          if (synth.paused) synth.resume();
+          synth.speak(utter);
         };
 
         if (isIOS) {
-          window.speechSynthesis.cancel();
+          // Chỉ cancel khi thực sự đang đọc để tránh bug treo hàng đợi trên iOS Safari
+          if (synth.speaking || synth.pending) synth.cancel();
           doSpeak();
         } else {
-          window.speechSynthesis.cancel();
+          synth.cancel();
           setTimeout(doSpeak, 30);
         }
         return;
