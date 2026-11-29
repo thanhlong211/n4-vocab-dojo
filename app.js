@@ -176,11 +176,19 @@
     timerId: null
   };
 
-  // Single-Kanji Flashcard state
+  // Single-Kanji Flashcard & Quiz state
   const kfc = {
     deck: [],
     index: 0,
     flipped: false
+  };
+  const kq = {
+    questions: [],
+    index: 0,
+    score: 0,
+    combo: 0,
+    answered: false,
+    wrongKanji: []
   };
   let activeLookupWordId = null;
 
@@ -2053,9 +2061,11 @@
       .filter((rk) => (kanjiByRadical[rk] || []).length > 0)
       .sort((a, b) => (kanjiByRadical[b] || []).length - (kanjiByRadical[a] || []).length);
     const total = Object.keys(KANJI).length;
-    $('kfcRadFilter').innerHTML =
+    const radOpts =
       `<option value="all">Tất cả ${total} chữ Kanji N4</option>` +
       keys.map((rk) => `<option value="${escapeHtml(rk)}">Bộ ${escapeHtml(rk)} ${escapeHtml(RADICALS[rk].name.split(' ')[0])} (${(kanjiByRadical[rk] || []).length} chữ)</option>`).join('');
+    $('kfcRadFilter').innerHTML = radOpts;
+    $('kqRadFilter').innerHTML = radOpts;
   }
 
   function initKanjiFlashcard(doShuffle = false, filterRad = null) {
@@ -2126,6 +2136,169 @@
     if ($('kfcAutoSpeak').checked) {
       speakJP(k, false);
     }
+  }
+
+  // --- SINGLE-KANJI QUIZ (TRẮC NGHIỆM KANJI LẺ) ---
+  function startKanjiQuiz(overrideList = null, filterRad = null) {
+    if (filterRad !== null) {
+      $('kqRadFilter').value = filterRad;
+    }
+    const allKanjiKeys = Object.keys(KANJI);
+    let pool;
+    if (overrideList && overrideList.length > 0) {
+      pool = overrideList.slice();
+    } else {
+      const rk = $('kqRadFilter').value || 'all';
+      const stF = $('kqStatusFilter').value || 'all';
+      pool = rk === 'all' ? allKanjiKeys.slice() : (kanjiByRadical[rk] || []).slice();
+      pool = pool.filter((k) => {
+        const done = isKanjiMastered(k);
+        if (stF === 'mastered' && !done) return false;
+        if (stF === 'unmastered' && done) return false;
+        return true;
+      });
+    }
+
+    if (pool.length === 0) {
+      showToast('Không có chữ Kanji nào khớp bộ lọc hiện tại!');
+      return;
+    }
+
+    const qMode = $('kqTypeSelect').value || 'mixed';
+    const picked = shuffle(pool).slice(0, Math.min(20, pool.length));
+    kq.questions = picked.map((k) => {
+      let qType = qMode;
+      if (qType === 'mixed') {
+        const modes = ['k2meaning', 'k2reading', 'meaning2k'];
+        qType = modes[Math.floor(Math.random() * modes.length)];
+      }
+      const [hv, m, rk] = KANJI[k];
+      const reading = KANJI_READINGS[k] || '';
+      const sameRad = (kanjiByRadical[rk] || []).filter((x) => x !== k && KANJI[x][0] !== hv && (KANJI_READINGS[x] || '') !== reading);
+      const others = allKanjiKeys.filter((x) => x !== k && KANJI[x][2] !== rk && KANJI[x][0] !== hv && (KANJI_READINGS[x] || '') !== reading);
+      const dist = shuffle(sameRad).slice(0, 2);
+      const rest = shuffle(others).slice(0, 3 - dist.length);
+      const choices = shuffle([k, ...dist, ...rest]).slice(0, 4);
+      return { k, qType, choices };
+    });
+
+    kq.index = 0;
+    kq.score = 0;
+    kq.combo = 0;
+    kq.answered = false;
+    kq.wrongKanji = [];
+
+    $('kqDoneBox').classList.add('hidden');
+    $('kqOptions').classList.remove('hidden');
+    $('kqFb').classList.add('hidden');
+    renderKanjiQuizQuestion();
+  }
+
+  function renderKanjiQuizQuestion() {
+    if (kq.index >= kq.questions.length) {
+      const total = kq.questions.length;
+      const correct = total - kq.wrongKanji.length;
+      const acc = total > 0 ? Math.round((correct / total) * 100) : 0;
+      $('kqOptions').classList.add('hidden');
+      $('kqFb').classList.add('hidden');
+      $('kqSpeakBtn').classList.add('hidden');
+      $('kqDoneBox').classList.remove('hidden');
+      $('kqDoneTitle').textContent = acc >= 80 ? '🏆 Xuất sắc! Hoàn thành Trắc nghiệm Kanji lẻ!' : '🎯 Hoàn thành Trắc nghiệm Kanji lẻ!';
+      $('kqDoneSummary').textContent = `Đúng ${correct}/${total} chữ (${acc}%) • Tổng điểm: ${kq.score}`;
+      $('kqRetryWrongBtn').classList.toggle('hidden', kq.wrongKanji.length === 0);
+      sfxWin();
+      track('kanji_quiz_completed', { total, correct, accuracy: acc, score: kq.score });
+      return;
+    }
+
+    const q = kq.questions[kq.index];
+    const [hv, m] = KANJI[q.k];
+    kq.answered = false;
+
+    $('kqProgress').textContent = `${kq.index + 1} / ${kq.questions.length}`;
+    $('kqScore').textContent = kq.score;
+    $('kqCombo').textContent = `🔥 ${kq.combo}`;
+    $('kqFb').classList.add('hidden');
+
+    const mainEl = $('kqMain');
+    const speakBtn = $('kqSpeakBtn');
+
+    if (q.qType === 'k2meaning') {
+      $('kqTypeBadge').textContent = 'Kanji → Hán Việt & Nghĩa';
+      $('kqSub').textContent = 'Chọn Âm Hán Việt & nghĩa đúng của chữ Kanji này:';
+      mainEl.textContent = q.k;
+      mainEl.style.fontSize = '4.2rem';
+      speakBtn.classList.remove('hidden');
+    } else if (q.qType === 'k2reading') {
+      $('kqTypeBadge').textContent = 'Kanji → Cách đọc';
+      $('kqSub').textContent = `Chọn cách đọc Hiragana (ON / KUN) của chữ này (${hv} — ${m}):`;
+      mainEl.textContent = q.k;
+      mainEl.style.fontSize = '4.2rem';
+      speakBtn.classList.add('hidden');
+    } else {
+      $('kqTypeBadge').textContent = 'Hán Việt → Chọn Kanji';
+      $('kqSub').textContent = 'Chọn chữ Kanji tương ứng với Hán Việt & nghĩa sau:';
+      mainEl.textContent = `${hv} — ${m}`;
+      mainEl.style.fontSize = 'clamp(1.35rem, 4vw, 2rem)';
+      speakBtn.classList.add('hidden');
+    }
+
+    $('kqOptions').innerHTML = q.choices.map((ck, idx) => {
+      const [chv, cm] = KANJI[ck];
+      let label = `${chv} — ${cm}`;
+      let extraClass = '';
+      if (q.qType === 'k2reading') {
+        label = KANJI_READINGS[ck] || ck;
+        extraClass = 'jp';
+      } else if (q.qType === 'meaning2k') {
+        label = ck;
+        extraClass = 'jp';
+      }
+      return `
+        <button type="button" class="quiz-opt ${extraClass}" data-kq-ans="${escapeHtml(ck)}" style="${q.qType === 'meaning2k' ? 'font-size:1.7rem; justify-content:center;' : ''}">
+          <span class="opt-key">${idx + 1}</span>
+          <span>${escapeHtml(label)}</span>
+        </button>
+      `;
+    }).join('');
+  }
+
+  function handleKanjiQuizAnswer(chosenK) {
+    if (kq.answered) return;
+    kq.answered = true;
+    const q = kq.questions[kq.index];
+    const ok = chosenK === q.k;
+
+    document.querySelectorAll('#kqOptions .quiz-opt').forEach((btn) => {
+      btn.disabled = true;
+      if (btn.dataset.kqAns === q.k) btn.classList.add('correct');
+      else if (btn.dataset.kqAns === chosenK && !ok) btn.classList.add('wrong');
+    });
+
+    if (ok) {
+      kq.combo++;
+      kq.score += 10 + Math.min(kq.combo * 2, 16);
+      addXP(8);
+      sfxCorrect();
+    } else {
+      kq.combo = 0;
+      if (!kq.wrongKanji.includes(q.k)) kq.wrongKanji.push(q.k);
+      sfxWrong();
+    }
+
+    $('kqScore').textContent = kq.score;
+    $('kqCombo').textContent = `🔥 ${kq.combo}`;
+
+    const [hv, m, rk, parts] = KANJI[q.k];
+    const rInfo = RADICALS[rk];
+    const reading = KANJI_READINGS[q.k] || '';
+    const rhyme = typeof window.getHvRhymeRule === 'function' ? window.getHvRhymeRule(hv) : null;
+    const fb = $('kqFb');
+    fb.classList.remove('hidden', 'is-wrong');
+    if (!ok) fb.classList.add('is-wrong');
+    $('kqFbTitle').textContent = ok ? '✅ Chính xác!' : `❌ Đáp án đúng: ${q.k} (${hv} — ${m})`;
+    $('kqFbDetail').innerHTML = `<strong class="jp" style="font-size:1.05rem;">${q.k}</strong> <strong class="kanji-hv">${escapeHtml(hv)}</strong> (${escapeHtml(m)}) • 🔊 <strong class="jp">${escapeHtml(reading)}</strong>${rhyme ? ` <span class="rhyme-badge">🔮 ${escapeHtml(rhyme.jpHint)}</span>` : ''}<br/>Bộ <strong>${escapeHtml(rk)} ${rInfo ? escapeHtml(rInfo.name.split(' ')[0]) : ''}</strong> — ${escapeHtml(parts)}`;
+    speakJP(q.k, false);
   }
 
   // --- GRAMMAR N4 ---
@@ -2700,9 +2873,11 @@
       radState.mode = v;
       $('radExplorePanel').classList.toggle('hidden', v !== 'explore');
       $('radKanjiFcPanel').classList.toggle('hidden', v !== 'kanji_fc');
+      $('radKanjiQuizPanel').classList.toggle('hidden', v !== 'kanji_quiz');
       $('radRhymePanel').classList.toggle('hidden', v !== 'rhyme');
       $('radGamePanel').classList.toggle('hidden', v !== 'game');
       if (v === 'kanji_fc') initKanjiFlashcard(false);
+      if (v === 'kanji_quiz') startKanjiQuiz();
       if (v === 'rhyme') renderRhymeGuide();
       if (v === 'game') nextRadGameQuestion();
     });
@@ -2712,10 +2887,43 @@
       radState.mode = 'kanji_fc';
       $('radModeGroup').querySelectorAll('.pill-opt').forEach((b) => b.classList.toggle('active', b.dataset.val === 'kanji_fc'));
       $('radExplorePanel').classList.add('hidden');
+      $('radKanjiQuizPanel').classList.add('hidden');
       $('radRhymePanel').classList.add('hidden');
       $('radGamePanel').classList.add('hidden');
       $('radKanjiFcPanel').classList.remove('hidden');
       initKanjiFlashcard(false, rk);
+    });
+
+    $('radStudyKanjiQuiz').addEventListener('click', () => {
+      const rk = radState.selectedKey || 'all';
+      radState.mode = 'kanji_quiz';
+      $('radModeGroup').querySelectorAll('.pill-opt').forEach((b) => b.classList.toggle('active', b.dataset.val === 'kanji_quiz'));
+      $('radExplorePanel').classList.add('hidden');
+      $('radKanjiFcPanel').classList.add('hidden');
+      $('radRhymePanel').classList.add('hidden');
+      $('radGamePanel').classList.add('hidden');
+      $('radKanjiQuizPanel').classList.remove('hidden');
+      startKanjiQuiz(null, rk);
+    });
+
+    // Single-Kanji Quiz controls
+    $('kqRadFilter').addEventListener('change', () => startKanjiQuiz());
+    $('kqStatusFilter').addEventListener('change', () => startKanjiQuiz());
+    $('kqTypeSelect').addEventListener('change', () => startKanjiQuiz());
+    $('kqRestartBtn').addEventListener('click', () => startKanjiQuiz());
+    $('kqNewRoundBtn').addEventListener('click', () => startKanjiQuiz());
+    $('kqRetryWrongBtn').addEventListener('click', () => startKanjiQuiz(kq.wrongKanji.slice()));
+    $('kqSpeakBtn').addEventListener('click', () => {
+      const q = kq.questions[kq.index];
+      if (q) speakJP(q.k, false);
+    });
+    $('kqOptions').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-kq-ans]');
+      if (btn) handleKanjiQuizAnswer(btn.dataset.kqAns);
+    });
+    $('kqNextBtn').addEventListener('click', () => {
+      kq.index++;
+      renderKanjiQuizQuestion();
     });
 
     // Single-Kanji Flashcard controls

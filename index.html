@@ -504,6 +504,7 @@
           <div class="radio-pills" id="radModeGroup">
             <button class="pill-opt active" data-val="explore">📚 Khám phá Bộ thủ</button>
             <button class="pill-opt" data-val="kanji_fc">🃏 Flashcard Kanji lẻ</button>
+            <button class="pill-opt" data-val="kanji_quiz">🎯 Trắc nghiệm Kanji lẻ</button>
             <button class="pill-opt" data-val="rhyme">🔮 Mẹo vần Hán Việt → Nhật</button>
             <button class="pill-opt" data-val="game">🎮 Đố nhanh Bộ thủ</button>
           </div>
@@ -526,9 +527,10 @@
                 </div>
               </div>
               <div class="rad-detail-actions">
-                <button id="radStudyKanjiFc" class="btn-warn btn-sm">🃏 Flashcard Kanji lẻ bộ này</button>
+                <button id="radStudyKanjiFc" class="btn-warn btn-sm">🃏 Flashcard Kanji lẻ</button>
+                <button id="radStudyKanjiQuiz" class="btn-primary btn-sm">🎯 Trắc nghiệm Kanji lẻ</button>
                 <button id="radStudyFc" class="btn-secondary btn-sm">🃏 Flashcard từ ghép</button>
-                <button id="radStudyQuiz" class="btn-primary btn-sm">🎯 Trắc nghiệm bộ này</button>
+                <button id="radStudyQuiz" class="btn-secondary btn-sm">🎯 Thi từ ghép</button>
                 <button id="radCloseDetail" class="btn-ghost btn-sm">✕ Đóng</button>
               </div>
             </div>
@@ -593,6 +595,58 @@
             <button id="kfcPrev" class="btn-ghost">← Chữ trước</button>
             <button id="kfcFlip" class="btn-secondary">🔄 Lật thẻ</button>
             <button id="kfcNext" class="btn-ghost">Chữ sau →</button>
+          </div>
+        </div>
+
+        <!-- SINGLE KANJI QUIZ (TRẮC NGHIỆM KANJI LẺ) -->
+        <div id="radKanjiQuizPanel" class="card rad-game-card hidden">
+          <div class="fc-toolbar" style="padding:0 0 12px; margin-bottom:12px; border-bottom:1px solid var(--border); background:none; box-shadow:none; border-radius:0;">
+            <select id="kqRadFilter"></select>
+            <select id="kqStatusFilter">
+              <option value="all">Tất cả Kanji</option>
+              <option value="unmastered">Chưa thuộc</option>
+              <option value="mastered">Đã thuộc ✅</option>
+            </select>
+            <select id="kqTypeSelect">
+              <option value="mixed">🎲 Hỗn hợp (Nghĩa / Đọc / Chọn chữ)</option>
+              <option value="k2meaning">Kanji → Hán Việt & Nghĩa</option>
+              <option value="k2reading">Kanji → Cách đọc Hiragana</option>
+              <option value="meaning2k">Hán Việt & Nghĩa → Chọn Kanji</option>
+            </select>
+            <button id="kqRestartBtn" class="btn-ghost btn-sm">🔁 Đề mới</button>
+          </div>
+
+          <div class="rad-game-hud">
+            <span>Câu: <strong id="kqProgress">1 / 20</strong></span>
+            <span>Điểm: <strong id="kqScore">0</strong></span>
+            <span>Combo: <strong id="kqCombo">🔥 0</strong></span>
+            <span id="kqTypeBadge" class="badge soft">Kanji → Nghĩa</span>
+          </div>
+
+          <div class="rad-game-prompt">
+            <div id="kqSub" class="quiz-prompt-sub">Chọn Hán Việt & nghĩa đúng của chữ Kanji này:</div>
+            <div id="kqMain" class="rad-game-glyph">建</div>
+            <button type="button" id="kqSpeakBtn" class="btn-speak">🔊 Nghe chữ lẻ</button>
+          </div>
+
+          <div id="kqOptions" class="quiz-options"></div>
+
+          <div id="kqFb" class="quiz-feedback hidden">
+            <div class="fb-left">
+              <strong id="kqFbTitle"></strong>
+              <div id="kqFbDetail" class="fb-detail"></div>
+            </div>
+            <button id="kqNextBtn" class="btn-primary">Câu tiếp →</button>
+          </div>
+
+          <div id="kqDoneBox" class="hidden" style="text-align:center; padding:18px 0;">
+            <div class="done-emoji">🏆</div>
+            <h3 id="kqDoneTitle">Hoàn thành Trắc nghiệm Kanji lẻ!</h3>
+            <p id="kqDoneSummary" class="muted" style="margin:8px 0 16px;"></p>
+            <div class="done-actions">
+              <button id="kqRetryWrongBtn" class="btn-warn hidden">🔁 Thi lại các chữ sai</button>
+              <button id="kqNewRoundBtn" class="btn-primary">🎯 Chơi ván mới</button>
+            </div>
           </div>
         </div>
 
