@@ -35,32 +35,62 @@
 
       <div class="topbar-stats">
         <div class="stat-pill" title="Cấp độ hiện tại">
-          <span class="pill-icon">⛩️</span>
+          <svg class="pill-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2l3 7h7l-5.5 4.2 2 7-6.5-4.3-6.5 4.3 2-7L2 9h7z"/></svg>
           <span id="levelBadge">Lv.1 Tập sự</span>
         </div>
         <div class="stat-pill" title="Điểm kinh nghiệm">
-          <span class="pill-icon">✨</span>
+          <svg class="pill-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
           <span id="xpDisplay">0 XP</span>
         </div>
         <div class="stat-pill streak-pill" title="Chuỗi trả lời đúng / học tập">
-          <span class="pill-icon">🔥</span>
+          <svg class="pill-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2c.5 4-2 6-2 10a4 4 0 0 0 8 0c0-3-1.5-5-3-7 .5 2-.5 3.5-2 3.5C13 6 12.5 3.5 12 2z"/><path d="M8.5 14.5A4.5 4.5 0 0 0 12 22a4.5 4.5 0 0 0 4.5-4.5"/></svg>
           <span id="streakDisplay">0</span>
         </div>
-        <button id="btnJlptGuide" class="btn-secondary btn-sm" title="Sổ tay 5 công thức giải đề JLPT N4">⚡ Mẹo JLPT</button>
-        <button id="btnSound" class="icon-btn" title="Bật/tắt âm thanh hiệu ứng">🔊</button>
-        <button id="btnTheme" class="icon-btn" title="Đổi giao diện Sáng / Tối">🌙</button>
+        <button id="btnJlptGuide" class="btn-secondary btn-sm" title="Sổ tay 5 công thức giải đề JLPT N4">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+          <span>Mẹo JLPT</span>
+        </button>
+        <button id="btnSound" class="icon-btn" title="Bật/tắt âm thanh hiệu ứng" aria-label="Bật hoặc tắt âm thanh hiệu ứng" aria-pressed="true">
+          <svg class="ico-sound-on" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+          <svg class="ico-sound-off" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>
+        </button>
+        <button id="btnTheme" class="icon-btn" title="Đổi giao diện Sáng / Tối" aria-label="Chuyển đổi giao diện Sáng hoặc Tối" aria-pressed="false">
+          <svg class="ico-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          <svg class="ico-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+        </button>
       </div>
     </header>
 
     <!-- NAV TABS -->
-    <nav class="nav-tabs" role="tablist">
-      <button class="nav-tab active" data-tab="dashboard">📊 Tổng quan</button>
-      <button class="nav-tab" data-tab="flashcard">🃏 Flashcard</button>
-      <button class="nav-tab" data-tab="quiz">🎯 Trắc nghiệm</button>
-      <button class="nav-tab" data-tab="match">⚡ Ghép thẻ</button>
-      <button class="nav-tab" data-tab="radicals">🈳 Bộ thủ & Kanji</button>
-      <button class="nav-tab" data-tab="grammar">📐 Cấu trúc N4</button>
-      <button class="nav-tab" data-tab="list">📖 Kho từ</button>
+    <nav class="nav-tabs" role="tablist" aria-label="Chế độ học N4 Vocab Dojo">
+      <button class="nav-tab active" role="tab" aria-selected="true" data-tab="dashboard">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
+        <span>Tổng quan</span>
+      </button>
+      <button class="nav-tab" role="tab" aria-selected="false" data-tab="flashcard">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 10h8"/><path d="M8 14h5"/></svg>
+        <span>Flashcard</span>
+      </button>
+      <button class="nav-tab" role="tab" aria-selected="false" data-tab="quiz">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/></svg>
+        <span>Trắc nghiệm</span>
+      </button>
+      <button class="nav-tab" role="tab" aria-selected="false" data-tab="match">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+        <span>Ghép thẻ</span>
+      </button>
+      <button class="nav-tab" role="tab" aria-selected="false" data-tab="radicals">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7V4h16v3"/><path d="M9 20h6"/><path d="M12 4v16"/></svg>
+        <span>Bộ thủ &amp; Kanji</span>
+      </button>
+      <button class="nav-tab" role="tab" aria-selected="false" data-tab="grammar">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg>
+        <span>Cấu trúc N4</span>
+      </button>
+      <button class="nav-tab" role="tab" aria-selected="false" data-tab="list">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/><line x1="9" y1="7" x2="16" y2="7"/><line x1="9" y1="11" x2="14" y2="11"/></svg>
+        <span>Kho từ</span>
+      </button>
     </nav>
 
     <!-- DECK SWITCHER (Tách riêng Bộ Thông dụng vs Bộ gốc vs Tất cả) -->
@@ -151,36 +181,46 @@
 
           <div class="card quick-actions">
             <h3>Bắt đầu nhanh</h3>
-            <button id="btnQuickFlashcard" class="action-btn primary">
-              <span class="action-ico">🃏</span>
+            <button id="btnQuickFlashcard" class="action-btn primary is-hero-cta">
+              <span class="action-ico">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 10h8"/><path d="M8 14h5"/></svg>
+              </span>
               <div>
                 <strong>Học Flashcard bài tiếp theo</strong>
                 <small id="quickFcDesc">Bài 1 (Từ 1–20)</small>
               </div>
             </button>
             <button id="btnQuickQuiz" class="action-btn accent">
-              <span class="action-ico">🎯</span>
+              <span class="action-ico">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/></svg>
+              </span>
               <div>
                 <strong>Trắc nghiệm 20 câu chưa thuộc</strong>
                 <small>Kiểm tra nhanh phản xạ nhớ nghĩa</small>
               </div>
             </button>
             <button id="btnQuickReview" class="action-btn warn">
-              <span class="action-ico">🔁</span>
+              <span class="action-ico">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+              </span>
               <div>
                 <strong>Ôn lại các từ đang yếu / hay sai</strong>
                 <small id="quickReviewDesc">Chưa có từ cần ôn</small>
               </div>
             </button>
             <button id="btnQuickMatch" class="action-btn soft">
-              <span class="action-ico">⚡</span>
+              <span class="action-ico">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+              </span>
               <div>
                 <strong>Chơi Ghép Thẻ siêu tốc</strong>
                 <small>Ghép 6 cặp Nhật – Việt trong tích tắc</small>
               </div>
             </button>
             <button id="btnQuickVocabContext" class="action-btn primary">
-              <span class="action-ico">📝</span>
+              <span class="action-ico">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+              </span>
               <div>
                 <strong>Luyện Từ vựng trong câu JLPT (30 câu)</strong>
                 <small>Phó từ &amp; cặp từ hay ra Mondai 3–5 gần đây</small>
@@ -941,7 +981,7 @@
           </div>
           <p id="wlKana" class="muted jp" style="margin-top:4px;">けんちくか • kenchikuka</p>
         </div>
-        <button id="btnCloseWordModal" class="icon-btn" title="Đóng (Esc)">✕</button>
+        <button id="btnCloseWordModal" class="icon-btn" title="Đóng (Esc)" aria-label="Đóng cửa sổ tra từ">✕</button>
       </div>
       <div class="modal-body">
         <div class="wl-meaning-box">
@@ -972,7 +1012,7 @@
           <h2>⚡ Sổ tay 5 Công thức Giải đề JLPT N4</h2>
           <p class="muted">Đọc lướt 30 giây trước khi làm bài để né sạch bẫy đề thi thật.</p>
         </div>
-        <button id="btnCloseJlptModal" class="icon-btn" title="Đóng (Esc)">✕</button>
+        <button id="btnCloseJlptModal" class="icon-btn" title="Đóng (Esc)" aria-label="Đóng sổ tay giải đề JLPT">✕</button>
       </div>
       <div class="modal-body">
         <div class="jlpt-tip-card">

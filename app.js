@@ -312,8 +312,13 @@
   let vfxCanvas = null;
   let vfxCtx = null;
 
+  const prefersReducedMotion = () =>
+    typeof window !== 'undefined' &&
+    window.matchMedia &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
   function spawnSakugaBurst(x, y, count = 8, big = false) {
-    if (!vfxCanvas) return;
+    if (!vfxCanvas || prefersReducedMotion()) return;
     const colors = ['#ff5c8a', '#38bdf8', '#fbbf24', '#f472b6', '#ffffff'];
     for (let i = 0; i < count; i++) {
       const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.45;
@@ -336,6 +341,7 @@
     const bgCanvas = $('sakugaBg');
     vfxCanvas = $('sakugaVfx');
     if (!bgCanvas || !vfxCanvas) return;
+    if (prefersReducedMotion()) return;
     const bgCtx = bgCanvas.getContext('2d');
     vfxCtx = vfxCanvas.getContext('2d');
 
@@ -783,8 +789,13 @@
     $('levelBadge').textContent = lv.name;
     $('xpDisplay').textContent = `${state.xp} XP`;
     $('streakDisplay').textContent = `${state.streak}`;
-    $('btnSound').textContent = state.sound ? '🔊' : '🔇';
-    $('btnTheme').textContent = state.theme === 'dark' ? '🌙' : '☀️';
+    const btnSound = $('btnSound');
+    btnSound.classList.toggle('is-muted', !state.sound);
+    btnSound.setAttribute('aria-pressed', String(Boolean(state.sound)));
+    btnSound.setAttribute('aria-label', state.sound ? 'Tắt âm thanh hiệu ứng' : 'Bật âm thanh hiệu ứng');
+    const btnTheme = $('btnTheme');
+    btnTheme.setAttribute('aria-pressed', String(state.theme === 'light'));
+    btnTheme.setAttribute('aria-label', state.theme === 'light' ? 'Chuyển sang giao diện Tối' : 'Chuyển sang giao diện Sáng');
     document.documentElement.setAttribute('data-theme', state.theme);
   }
 
@@ -793,7 +804,9 @@
     currentTab = tab;
     track('tab_switch', { tab });
     document.querySelectorAll('.nav-tab').forEach((btn) => {
-      btn.classList.toggle('active', btn.dataset.tab === tab);
+      const isAct = btn.dataset.tab === tab;
+      btn.classList.toggle('active', isAct);
+      btn.setAttribute('aria-selected', String(isAct));
     });
     document.querySelectorAll('.tab-panel').forEach((panel) => {
       panel.classList.toggle('active', panel.id === `tab-${tab}`);
@@ -2182,6 +2195,7 @@
       : '<div class="muted">Từ này không có chữ Kanji (viết bằng Kana).</div>';
 
     $('wordLookupModal').classList.remove('hidden');
+    if ($('btnCloseWordModal')) $('btnCloseWordModal').focus();
     speakJP(w.jp, false);
   }
 
@@ -3018,6 +3032,7 @@
     const closeJlptModal = () => $('jlptModal').classList.add('hidden');
     $('btnJlptGuide').addEventListener('click', () => {
       $('jlptModal').classList.remove('hidden');
+      if ($('btnCloseJlptModal')) $('btnCloseJlptModal').focus();
       track('jlpt_guide_opened');
     });
     $('btnCloseJlptModal').addEventListener('click', closeJlptModal);
