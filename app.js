@@ -8,6 +8,9 @@
   const KANJI_READINGS = window.KANJI_READINGS || {};
   const GRAMMAR = window.GRAMMAR_DATA || [];
   const GRAMMAR_PARTICLES = window.GRAMMAR_PARTICLES || {};
+  const GRAMMAR_SCAN_TIPS = window.GRAMMAR_SCAN_TIPS || {};
+  const HOT_GRAMMAR_IDS = new Set(window.HOT_GRAMMAR_IDS || []);
+  const GRAMMAR_FAST_SCAN = window.GRAMMAR_FAST_SCAN_SECTIONS || null;
   const JLPT_TRAPS = window.JLPT_TRAP_QUESTIONS || [];
   const STORAGE_KEY = 'n4_vocab_dojo_v1';
   const track = (name, params = {}) => {
@@ -202,7 +205,8 @@
     qIndex: 0,
     qScore: 0,
     qCombo: 0,
-    qAnswered: false
+    qAnswered: false,
+    qWrong: []
   };
 
   // List pagination
@@ -2329,10 +2333,11 @@
     return GRAMMAR.filter((g) => {
       if (grp !== 'all' && g.group !== grp) return false;
       const done = isGrammarMastered(g.id);
+      if (st === 'hot' && !HOT_GRAMMAR_IDS.has(g.id)) return false;
       if (st === 'mastered' && !done) return false;
       if (st === 'unmastered' && done) return false;
       if (q) {
-        const hay = `${g.pattern} ${g.form} ${g.meaning} ${g.note} ${g.exJp} ${g.exVi} ${g.group}`.toLowerCase();
+        const hay = `${g.pattern} ${g.form} ${g.meaning} ${g.note} ${GRAMMAR_PARTICLES[g.id] || ''} ${GRAMMAR_SCAN_TIPS[g.id] || ''} ${g.exJp} ${g.exVi} ${g.group}`.toLowerCase();
         if (!hay.includes(q)) return false;
       }
       return true;
@@ -2341,18 +2346,108 @@
 
   function updateGrammarProgressHeader() {
     const done = GRAMMAR.filter((g) => isGrammarMastered(g.id)).length;
-    $('gramProgressDesc').textContent = `Đã thuộc ${done} / ${GRAMMAR.length} cấu trúc N4 • Gồm cách chia, ví dụ phát âm và bài tập điền câu.`;
+    $('gramProgressDesc').textContent = `Đã thuộc ${done} / ${GRAMMAR.length} cấu trúc N4 • 🔥 ${HOT_GRAMMAR_IDS.size} mẫu hay ra đề JLPT gần đây kèm mẹo lướt 3 giây.`;
   }
 
   function renderGrammarTab() {
     updateGrammarProgressHeader();
+    $('gramFilterCard').classList.toggle('hidden', gramState.mode === 'scan');
     $('gramListPanel').classList.toggle('hidden', gramState.mode !== 'list');
+    $('gramScanPanel').classList.toggle('hidden', gramState.mode !== 'scan');
     $('gramFcPanel').classList.toggle('hidden', gramState.mode !== 'flashcard');
     $('gramQuizPanel').classList.toggle('hidden', gramState.mode !== 'quiz');
 
     if (gramState.mode === 'list') renderGrammarList();
+    else if (gramState.mode === 'scan') renderGrammarScanPanel();
     else if (gramState.mode === 'flashcard') initGrammarFlashcard(false);
     else if (gramState.mode === 'quiz') startGrammarQuiz();
+  }
+
+  function renderGrammarScanPanel() {
+    const container = $('gramScanPanel');
+    if (!GRAMMAR_FAST_SCAN) {
+      container.innerHTML = '';
+      return;
+    }
+    const { signals, pairs, colloquial, keigo, starTips } = GRAMMAR_FAST_SCAN;
+    container.innerHTML = `
+      <div class="card scan-section-card">
+        <div class="scan-section-head">
+          <h3>⚡ 1. Bảng "Thấy dấu hiệu ➔ Khoanh đáp án" trong 3 giây</h3>
+          <p class="muted">Không cần dịch hết cả câu — chỉ cần quét đầu câu, cuối câu hoặc từ sát chỗ trống để chốt ngay đáp án.</p>
+        </div>
+        <div class="scan-signal-grid">
+          ${signals.map((s) => `
+            <div class="scan-signal-item">
+              <div class="scan-signal-cue jp">👀 ${escapeHtml(s.cue)}</div>
+              <div class="scan-signal-pick jp">✅ Chọn: ${escapeHtml(s.pick)}</div>
+              <div class="scan-signal-trap jp">🚫 Tránh bẫy: ${escapeHtml(s.trap)}</div>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+
+      <div class="card scan-section-card">
+        <div class="scan-section-head">
+          <h3>⚔️ 2. Top 10 Cặp Dễ Nhầm Nhất Đề Thi JLPT N4 Gần Đây</h3>
+          <p class="muted">Học đối chiếu theo cặp để loại ngay 2/4 đáp án nhiễu chỉ bằng trợ từ hoặc động từ đi kèm.</p>
+        </div>
+        <div class="scan-pair-grid">
+          ${pairs.map((p) => `
+            <div class="scan-pair-card">
+              <h4 class="jp">${escapeHtml(p.title)}</h4>
+              <div class="scan-pair-side jp">🔵 ${escapeHtml(p.left)}</div>
+              <div class="scan-pair-side jp">🩷 ${escapeHtml(p.right)}</div>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+
+      <div class="card scan-section-card">
+        <div class="scan-section-head">
+          <h3>💬 3. Khẩu ngữ rút gọn hay ra trong Hội thoại & Nghe hiểu N4</h3>
+          <p class="muted">Đề JLPT gần đây đưa rất nhiều dạng nói tắt vào Mondai 1 (ngữ pháp) và Mondai nghe hiểu.</p>
+        </div>
+        <div class="scan-colloq-grid">
+          ${colloquial.map((c) => `
+            <div class="scan-colloq-item">
+              <div><strong class="jp" style="color:var(--primary); font-size:1rem;">${escapeHtml(c.short)}</strong> <span class="muted">=</span> <strong class="jp">${escapeHtml(c.full)}</strong></div>
+              <div class="muted jp">${escapeHtml(c.ex)}</div>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+
+      <div class="card scan-section-card">
+        <div class="scan-section-head">
+          <h3>🙇 4. Bảng đối chiếu nhanh Kính ngữ Đặc biệt (Chắc chắn có 1–2 câu thi)</h3>
+          <p class="muted">Mẹo 1 giây: Chủ ngữ là người trên (先生・社長・お客様) ➔ Cột Tôn kính | Chủ ngữ là mình (私・弊社) ➔ Cột Khiêm nhường.</p>
+        </div>
+        <div class="scan-keigo-grid">
+          ${keigo.map((k) => `
+            <div class="scan-keigo-row">
+              <strong class="jp" style="color:var(--warn);">${escapeHtml(k.base)}</strong>
+              <div class="jp">👑 Tôn kính: <strong>${escapeHtml(k.sonkei)}</strong></div>
+              <div class="jp">🙇 Khiêm nhường: <strong>${escapeHtml(k.kenjou)}</strong></div>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+
+      <div class="card scan-section-card">
+        <div class="scan-section-head">
+          <h3>★ 5. Mẹo giải nhanh bài Sắp xếp Dấu sao (Mondai 2 Ngữ pháp)</h3>
+          <p class="muted">3 bước xử lý dạng câu ghép từ rời dễ mất điểm nhất trong đề N4.</p>
+        </div>
+        <ol class="scan-star-list jp">
+          ${starTips.map((t) => `<li>${escapeHtml(t)}</li>`).join('')}
+        </ol>
+        <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:4px;">
+          <button type="button" class="btn-primary btn-sm" id="scanStartHotQuizBtn">🔥 Thi thử 60 cấu trúc tủ JLPT</button>
+          <button type="button" class="btn-warn btn-sm" id="scanStartTrapQuizBtn">⚡ Luyện ngay 32 câu bẫy JLPT N4</button>
+        </div>
+      </div>
+    `;
   }
 
   function renderGrammarList() {
@@ -2364,11 +2459,13 @@
     }
     container.innerHTML = list.map((g) => {
       const done = isGrammarMastered(g.id);
+      const isHot = HOT_GRAMMAR_IDS.has(g.id);
+      const scanTip = GRAMMAR_SCAN_TIPS[g.id];
       return `
         <div class="gram-card ${done ? 'is-mastered' : ''}">
           <div class="gram-card-top">
             <div>
-              <div class="gram-pattern">#${g.id} ${escapeHtml(g.pattern)}</div>
+              <div class="gram-pattern">#${g.id} ${escapeHtml(g.pattern)}${isHot ? '<span class="gram-hot-badge">🔥 Tủ JLPT</span>' : ''}</div>
               <span class="badge">${escapeHtml(g.group)}</span>
             </div>
             <button type="button" class="status-cycle-btn ${done ? 'mastered' : 'new'}" data-gram-toggle="${g.id}">
@@ -2377,6 +2474,7 @@
           </div>
           <div><span class="gram-form">📐 ${escapeHtml(g.form)}</span></div>
           ${GRAMMAR_PARTICLES[g.id] ? `<div><span class="gram-particle-tip">🏷️ Trợ từ / Dấu hiệu: ${escapeHtml(GRAMMAR_PARTICLES[g.id])}</span></div>` : ''}
+          ${scanTip ? `<div class="gram-scan-tip">⚡ Mẹo lướt 3s: ${escapeHtml(scanTip)}</div>` : ''}
           <div class="gram-meaning">${escapeHtml(g.meaning)}</div>
           <div class="gram-example">
             <div class="gram-ex-row">
@@ -2416,7 +2514,7 @@
     gramState.fcFlipped = false;
     $('gramFcCard').classList.remove('flipped');
     $('gramFcCounter').textContent = `${gramState.fcIndex + 1} / ${gramState.fcDeck.length}`;
-    $('gramFcGroup').textContent = g.group;
+    $('gramFcGroup').textContent = HOT_GRAMMAR_IDS.has(g.id) ? `${g.group} • 🔥 Tủ JLPT` : g.group;
     $('gramFcId').textContent = `#${g.id}`;
     $('gramFcBackId').textContent = `#${g.id}`;
     $('gramFcForm').textContent = g.form;
@@ -2426,25 +2524,43 @@
     $('gramFcExKana').textContent = g.exKana;
     $('gramFcExVi').textContent = g.exVi;
     const pTip = GRAMMAR_PARTICLES[g.id];
-    $('gramFcNote').textContent = pTip ? `🏷️ ${pTip}  •  💡 ${g.note}` : `💡 ${g.note}`;
+    const sTip = GRAMMAR_SCAN_TIPS[g.id];
+    const parts = [
+      sTip ? `⚡ Lướt 3s: ${sTip}` : '',
+      pTip ? `🏷️ ${pTip}` : '',
+      `💡 ${g.note}`
+    ].filter(Boolean);
+    $('gramFcNote').textContent = parts.join('  •  ');
   }
 
-  function startGrammarQuiz() {
-    let pool = getFilteredGrammar();
+  function startGrammarQuiz(overrideList = null) {
+    let pool = overrideList && overrideList.length > 0 ? overrideList.slice() : getFilteredGrammar();
     if (pool.length === 0) pool = GRAMMAR.slice();
-    gramState.qList = shuffle(pool).slice(0, Math.min(15, pool.length));
+    const countVal = $('gramQCountSelect') ? $('gramQCountSelect').value : '15';
+    const limit = overrideList ? pool.length : (countVal === 'all' ? pool.length : Math.min(parseInt(countVal, 10) || 15, pool.length));
+    gramState.qList = shuffle(pool).slice(0, limit);
     gramState.qIndex = 0;
     gramState.qScore = 0;
     gramState.qCombo = 0;
     gramState.qAnswered = false;
+    gramState.qWrong = [];
+    $('gramQPlayWrap').classList.remove('hidden');
+    $('gramQDoneBox').classList.add('hidden');
     renderGrammarQuizQuestion();
   }
 
   function renderGrammarQuizQuestion() {
     if (gramState.qIndex >= gramState.qList.length) {
+      const total = gramState.qList.length;
+      const correct = total - gramState.qWrong.length;
+      const acc = total > 0 ? Math.round((correct / total) * 100) : 0;
+      $('gramQPlayWrap').classList.add('hidden');
+      $('gramQDoneBox').classList.remove('hidden');
+      $('gramQDoneTitle').textContent = acc >= 80 ? '🏆 Xuất sắc! Vững cấu trúc JLPT N4!' : '🎯 Hoàn thành Trắc nghiệm Cấu trúc!';
+      $('gramQDoneSummary').textContent = `Đúng ${correct}/${total} câu (${acc}%) • Tổng điểm: ${gramState.qScore}`;
+      $('gramQRetryWrong').classList.toggle('hidden', gramState.qWrong.length === 0);
       sfxWin();
-      showToast(`🏆 Hoàn thành trắc nghiệm ngữ pháp! Điểm: ${gramState.qScore}`);
-      startGrammarQuiz();
+      track('grammar_quiz_completed', { total, correct, accuracy: acc, score: gramState.qScore });
       return;
     }
     const g = gramState.qList[gramState.qIndex];
@@ -2452,7 +2568,7 @@
     $('gramQProgress').textContent = `${gramState.qIndex + 1} / ${gramState.qList.length}`;
     $('gramQScore').textContent = gramState.qScore;
     $('gramQCombo').textContent = `🔥 ${gramState.qCombo}`;
-    $('gramQGroupBadge').textContent = g.group;
+    $('gramQGroupBadge').textContent = HOT_GRAMMAR_IDS.has(g.id) ? `${g.group} • 🔥 Tủ JLPT` : g.group;
     $('gramQSentence').textContent = g.qSentence;
     $('gramQVi').textContent = `Nghĩa: ${g.qVi}`;
     $('gramQFb').classList.add('hidden');
@@ -2485,6 +2601,7 @@
       sfxCorrect();
     } else {
       gramState.qCombo = 0;
+      if (!gramState.qWrong.some((x) => x.id === g.id)) gramState.qWrong.push(g);
       sfxWrong();
     }
     $('gramQScore').textContent = gramState.qScore;
@@ -2496,7 +2613,8 @@
     if (!ok) fb.classList.add('is-wrong');
     $('gramQFbTitle').textContent = ok ? '✅ Chính xác!' : `❌ Đáp án đúng: ${g.qAnswer}`;
     const pTip = GRAMMAR_PARTICLES[g.id];
-    $('gramQFbDetail').innerHTML = `<strong>${escapeHtml(g.pattern)}</strong> (${escapeHtml(g.form)}) = <strong>${escapeHtml(g.meaning)}</strong>${pTip ? `<br/>🏷️ <strong style="color:var(--accent)">Trợ từ / Dấu hiệu:</strong> ${escapeHtml(pTip)}` : ''}<br/>💡 ${escapeHtml(g.note)}`;
+    const sTip = GRAMMAR_SCAN_TIPS[g.id];
+    $('gramQFbDetail').innerHTML = `<strong>${escapeHtml(g.pattern)}</strong> (${escapeHtml(g.form)}) = <strong>${escapeHtml(g.meaning)}</strong>${sTip ? `<br/>⚡ <strong style="color:var(--warn)">Mẹo lướt 3s:</strong> ${escapeHtml(sTip)}` : ''}${pTip ? `<br/>🏷️ <strong style="color:var(--accent)">Trợ từ / Dấu hiệu:</strong> ${escapeHtml(pTip)}` : ''}<br/>💡 ${escapeHtml(g.note)}`;
     speakJP(fullSentence, false);
   }
 
@@ -2601,6 +2719,14 @@
       });
       switchTab('quiz');
       startQuiz();
+    });
+    $('btnOpenGramScanFromModal').addEventListener('click', () => {
+      closeJlptModal();
+      gramState.mode = 'scan';
+      $('gramModeGroup').querySelectorAll('.pill-opt').forEach((b) => {
+        b.classList.toggle('active', b.dataset.val === 'scan');
+      });
+      switchTab('grammar');
     });
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape' && !$('jlptModal').classList.contains('hidden')) closeJlptModal();
@@ -3184,7 +3310,30 @@
       gramState.qIndex++;
       renderGrammarQuizQuestion();
     });
-    $('gramQRestart').addEventListener('click', startGrammarQuiz);
+    $('gramQCountSelect').addEventListener('change', () => startGrammarQuiz());
+    $('gramQRestart').addEventListener('click', () => startGrammarQuiz());
+    $('gramQNewRound').addEventListener('click', () => startGrammarQuiz());
+    $('gramQRetryWrong').addEventListener('click', () => startGrammarQuiz(gramState.qWrong.slice()));
+    $('gramScanPanel').addEventListener('click', (e) => {
+      if (e.target.closest('#scanStartHotQuizBtn')) {
+        $('gramGroupFilter').value = 'all';
+        $('gramStatusFilter').value = 'hot';
+        gramState.mode = 'quiz';
+        $('gramModeGroup').querySelectorAll('.pill-opt').forEach((b) => {
+          b.classList.toggle('active', b.dataset.val === 'quiz');
+        });
+        renderGrammarTab();
+        return;
+      }
+      if (e.target.closest('#scanStartTrapQuizBtn')) {
+        quiz.source = 'jlpt_traps';
+        $('quizSourceGroup').querySelectorAll('.pill-opt').forEach((b) => {
+          b.classList.toggle('active', b.dataset.val === 'jlpt_traps');
+        });
+        switchTab('quiz');
+        startQuiz();
+      }
+    });
 
     // Match game
     $('matchBoard').addEventListener('click', (e) => {

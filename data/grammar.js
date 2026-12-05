@@ -1,4 +1,4 @@
-// 60 cấu trúc ngữ pháp N4 trọng tâm kèm cách chia, ví dụ và bài tập điền câu
+// 85 cấu trúc ngữ pháp N4 toàn diện & hay xuất hiện trong đề JLPT gần đây (kèm cách chia, ví dụ, mẹo lướt 3s và bài tập)
 const GRAMMAR_DATA = [
   // --- 1. Hành động & Mẫu thông dụng ---
   {
@@ -910,6 +910,383 @@ const GRAMMAR_DATA = [
     qVi: 'Xin quý khách vui lòng chú ý dưới chân.',
     qAnswer: 'ご注意',
     qDistractors: ['お注意', '注意して', '注意に']
+  },
+
+  // --- 7. Hội thoại, Phân biệt Cặp Bẫy & Đề thi JLPT gần đây (61–85) ---
+  {
+    id: 61,
+    group: 'Hội thoại & Đề thi gần đây',
+    pattern: '～んです / ～んですが',
+    form: 'Thể thông thường (Aな/N đổi だ → な) + んです / のです',
+    meaning: 'Là vì...; Chuyện là... (giải thích lý do, mở lời nhờ vả)',
+    note: 'Xuất hiện trong MỌI đề JLPT N4! Chú ý Danh từ và Tính từ な bắt buộc thêm な trước んです.',
+    exJp: '気分が悪いんですが、早く帰ってもいいですか。',
+    exKana: 'きぶんがわるいんですが、はやくかえってもいいですか。',
+    exVi: 'Chuyện là tôi thấy hơi khó chịu trong người, tôi về sớm có được không ạ?',
+    qSentence: '明日試験（　　　）、今夜は早く寝ます。',
+    qVi: 'Vì ngày mai là kỳ thi nên tối nay tôi đi ngủ sớm.',
+    qAnswer: 'なんです',
+    qDistractors: ['だんです', 'のんです', 'にんです']
+  },
+  {
+    id: 62,
+    group: 'Hội thoại & Đề thi gần đây',
+    pattern: '疑問詞 + Vたらいいですか',
+    form: 'Từ để hỏi (どう・どこ・いつ・何...) + Vたら / Vば + いいですか',
+    meaning: 'Tôi nên làm thế nào / ở đâu / khi nào thì được?',
+    note: 'Mẫu xin lời khuyên, chỉ dẫn cực hay gặp sau câu mở đầu ～んですが.',
+    exJp: '駅へ行きたいんですが、どのバスに乗ったらいいですか。',
+    exKana: 'えきへいきたいんですが、どのバスにのったらいいですか。',
+    exVi: 'Tôi muốn ra nhà ga, tôi nên đi xe buýt nào ạ?',
+    qSentence: 'ゴミはどこに（　　　）いいですか。',
+    qVi: 'Tôi nên vứt rác ở đâu thì được ạ?',
+    qAnswer: '出したら',
+    qDistractors: ['出すと', '出すなら', '出して']
+  },
+  {
+    id: 63,
+    group: 'Hành động & Thông dụng',
+    pattern: '～しか～ない',
+    form: 'N + しか + Vない (so sánh với N + だけ + V khẳng định)',
+    meaning: 'Chỉ... mà thôi (nhấn mạnh ít ỏi, không còn gì khác)',
+    note: 'Bẫy kinh điển: Đã có しか thì đuôi câu BẮT BUỘC chia phủ định (～ない / ～ません)!',
+    exJp: '財布の中に500円しかありません。',
+    exKana: 'さいふのなかに500えんしかありません。',
+    exVi: 'Trong ví chỉ còn đúng 500 yên thôi.',
+    qSentence: 'ローマ字（　　　）書けません。漢字はまだ無理です。',
+    qVi: 'Tôi chỉ viết được mỗi Romaji thôi. Kanji thì vẫn chưa được.',
+    qAnswer: 'しか',
+    qDistractors: ['だけ', 'ばかり', 'ほど']
+  },
+  {
+    id: 64,
+    group: 'Trạng thái & Diễn biến',
+    pattern: 'Vている (Trạng thái Tự động từ)',
+    form: 'N + が + Tự động từ Vて + いる',
+    meaning: 'Đang ở trạng thái... (mở/đóng/vỡ/bẩn/bật/tắt)',
+    note: 'Khác với Vてある (ai đó cố tình làm sẵn): Tự động từ + ている chỉ miêu tả trạng thái khách quan trước mắt.',
+    exJp: 'あ、袋が破れていますよ。',
+    exKana: 'あ、ふくろがやぶれていますよ。',
+    exVi: 'Ơ kìa, cái túi đang bị rách rồi đấy.',
+    qSentence: '部屋の電気が（　　　）います。誰かいるようです。',
+    qVi: 'Đèn phòng đang sáng. Hình như có ai đó ở trong.',
+    qAnswer: 'ついて',
+    qDistractors: ['つけて', 'つく', 'ついた']
+  },
+  {
+    id: 65,
+    group: 'Hội thoại & Đề thi gần đây',
+    pattern: '～ほうがいい',
+    form: 'Khẳng định: Vた + ほうがいい | Phủ định: Vない + ほうがいい',
+    meaning: 'Nên làm... / Không nên làm... (lời khuyên)',
+    note: 'Bẫy số 1 đề N4: Khuyên NÊN làm dùng Vた (không dùng Vる!), khuyên ĐỪNG làm dùng Vない!',
+    exJp: '熱があるなら、早く薬を飲んだほうがいいですよ。',
+    exKana: 'ねつがあるなら、はやくくすりをのんだほうがいいですよ。',
+    exVi: 'Nếu bị sốt thì bạn nên uống thuốc sớm đi.',
+    qSentence: '暗いから、一人でこの道を（　　　）ほうがいいですよ。',
+    qVi: 'Vì trời tối nên bạn không nên đi bộ một mình trên con đường này.',
+    qAnswer: '歩かない',
+    qDistractors: ['歩かなかった', '歩いた', '歩く']
+  },
+  {
+    id: 66,
+    group: 'Phỏng đoán & Truyền đạt',
+    pattern: '～と書いてある / ～という意味だ',
+    form: '「Nội dung」 + と書いてある / と読む | ～という + 意味だ',
+    meaning: 'Có viết là... / Đọc là... / Có nghĩa là...',
+    note: 'Luôn xuất hiện trong câu hỏi biển báo, tin nhắn, giải thích từ vựng N4.',
+    exJp: 'あそこに「立入禁止」と書いてあります。',
+    exKana: 'あそこに「たちいりきんし」とかいてあります。',
+    exVi: 'Ở đằng kia có viết chữ "Cấm vào".',
+    qSentence: 'このマークは「駐車禁止」（　　　）意味です。',
+    qVi: 'Ký hiệu này có nghĩa là "Cấm đỗ xe".',
+    qAnswer: 'という',
+    qDistractors: ['と書いて', 'のような', 'ための']
+  },
+  {
+    id: 67,
+    group: 'Hành động & Thông dụng',
+    pattern: '～とおりに / ～どおりに',
+    form: 'Vる / Vた / Nの + とおりに | N + どおりに',
+    meaning: 'Đúng như...; làm y theo...',
+    note: 'N + の + とおりに (線のとおりに), nếu ghép trực tiếp không có の thì thêm tenten thành どおりに (予定どおりに).',
+    exJp: '説明書に書いてあるとおりに組み立てました。',
+    exKana: 'せつめいしょにかいてあるとおりにくみたてました。',
+    exVi: 'Tôi đã lắp ráp đúng như những gì viết trong sách hướng dẫn.',
+    qSentence: '私が今から（　　　）とおりに、繰り返してください。',
+    qVi: 'Hãy lặp lại đúng như những gì tôi sắp nói bây giờ.',
+    qAnswer: '言う',
+    qDistractors: ['言って', '言おう', '言い']
+  },
+  {
+    id: 68,
+    group: 'Điều kiện & Giả định',
+    pattern: '～場合は',
+    form: 'Vる / Vた / Vない / Aい / Aな+な / N+の + 場合は',
+    meaning: 'Trong trường hợp... (nêu phương án xử lý tình huống)',
+    note: 'Vì 場合 là Danh từ nên cách nối y hệt bổ nghĩa Danh từ (Nの, Aな+な, Vる/Vた/Vない)!',
+    exJp: '遅れる場合は、必ず連絡してください。',
+    exKana: 'おくれるばあいは、かならずれんらくしてください。',
+    exVi: 'Trong trường hợp đến muộn, nhất định hãy liên lạc.',
+    qSentence: '雨（　　　）場合は、体育館で行います。',
+    qVi: 'Trong trường hợp trời mưa, buổi lễ sẽ tổ chức ở nhà thi đấu.',
+    qAnswer: 'の',
+    qDistractors: ['な', 'だ', 'に']
+  },
+  {
+    id: 69,
+    group: 'Mục đích & Nguyên nhân',
+    pattern: '～ないで vs ～なくて',
+    form: 'Vないで + V2 (không làm V1 mà làm V2) | Vなくて + B (vì không V1 nên B)',
+    meaning: 'Không... mà... (ないで) ↔ Vì không... nên... (なくて)',
+    note: 'Top 3 câu bẫy JLPT N4 gần đây! ないで chỉ trạng thái kèm theo/thay thế; なくて chỉ NGUYÊN NHÂN gây cảm xúc/rắc rối.',
+    exJp: '今朝は朝ご飯を食べないで会社へ行きました。',
+    exKana: 'けさはあさごはんをたべないでかいしゃへいきました。',
+    exVi: 'Sáng nay tôi không ăn sáng mà đi làm luôn.',
+    qSentence: 'パスポートが見つから（　　　）、とても困りました。',
+    qVi: 'Vì không tìm thấy hộ chiếu nên tôi đã rất khốn đốn.',
+    qAnswer: 'なくて',
+    qDistractors: ['ないで', 'ないに', 'なくで']
+  },
+  {
+    id: 70,
+    group: 'Mục đích & Nguyên nhân',
+    pattern: '～かわりに',
+    form: 'Vる / Nの + かわりに',
+    meaning: 'Thay vì...; Đổi lại / Bù lại...',
+    note: 'Có 2 nghĩa rất hay thi: (1) Làm A thay cho B/người khác, (2) Nhận giúp đỡ A và làm lại B để đáp lễ.',
+    exJp: '料理を作ってもらうかわりに、私が皿を洗います。',
+    exKana: 'りょうりをつくってもらうかわりに、わたしがさらをあらいます。',
+    exVi: 'Đổi lại việc được nấu cơm cho, tôi sẽ rửa bát.',
+    qSentence: '病気の部長（　　　）かわりに、会議に出席しました。',
+    qVi: 'Tôi đã tham dự cuộc họp thay cho trưởng phòng bị ốm.',
+    qAnswer: 'の',
+    qDistractors: ['な', 'に', 'を']
+  },
+  {
+    id: 71,
+    group: 'Hành động & Thông dụng',
+    pattern: 'Danh từ hóa: ～のは / ～のが / ～のを',
+    form: 'Vる + のは (chủ đề) / のが (sở thích・năng lực) / のを (quên・biết)',
+    meaning: 'Việc làm V...',
+    note: 'Mẹo chọn trợ từ sau の: 好き・上手・下手・速い → のが | 忘れる・知っている・手伝う → のを | Tính chất chung → のは.',
+    exJp: '洗濯物を干すのを忘れてしまいました。',
+    exKana: 'せんたくものをほすのをわすれてしまいました。',
+    exVi: 'Tôi lỡ quên mất việc phơi đồ giặt rồi.',
+    qSentence: '私は星を見る（　　　）大好きです。',
+    qVi: 'Tôi rất thích việc ngắm sao.',
+    qAnswer: 'のが',
+    qDistractors: ['のを', 'のに', 'ので']
+  },
+  {
+    id: 72,
+    group: 'Mục đích & Nguyên nhân',
+    pattern: '～のは～からだ',
+    form: '[Mệnh đề kết quả] + のは + [Nguyên nhân] + からだ',
+    meaning: 'Sở dĩ... là bởi vì...',
+    note: 'Rất hay ra trong bài sắp xếp dấu sao ★ (Mondai 2): Đầu có ～のは thì cuối câu bắt cặp với ～からです!',
+    exJp: '遅れたのは、電車が止まったからです。',
+    exKana: 'おくれたのは、でんしゃがとまったからです。',
+    exVi: 'Sở dĩ tôi đến muộn là vì tàu điện bị dừng.',
+    qSentence: '日本語を勉強し始めた（　　　）、アニメが好きだからです。',
+    qVi: 'Sở dĩ tôi bắt đầu học tiếng Nhật là vì thích anime.',
+    qAnswer: 'のは',
+    qDistractors: ['のが', 'のを', 'のに']
+  },
+  {
+    id: 73,
+    group: 'Mục đích & Nguyên nhân',
+    pattern: '～て / ～で (Nguyên nhân nhẹ)',
+    form: 'Vて / Aい→くて / Aな・N + で + [Cảm xúc / Không thể]',
+    meaning: 'Vì... nên (vui, buồn, ngạc nhiên, yên tâm, không làm được)',
+    note: 'Cấm kỵ quan trọng: Khi dùng ～て/～で chỉ nguyên nhân, vế sau KHÔNG ĐƯỢC dùng câu ý chí/mệnh lệnh/rủ rê!',
+    exJp: '合格の知らせを聞いて、とても安心しました。',
+    exKana: 'ごうかくのしらせをきいて、とてもあんしんしました。',
+    exVi: 'Nghe tin thi đỗ, tôi đã rất yên tâm.',
+    qSentence: '台風（　　　）木が倒れました。',
+    qVi: 'Vì bão nên cây bị đổ.',
+    qAnswer: 'で',
+    qDistractors: ['に', 'を', 'と']
+  },
+  {
+    id: 74,
+    group: 'Phỏng đoán & Truyền đạt',
+    pattern: 'Từ để hỏi + V(thông thường) + か',
+    form: '何・どこ・いつ・誰・いくつ... + Thể thông thường (Aな/N bỏ だ) + か',
+    meaning: 'Lồng câu hỏi có từ để hỏi vào câu lớn',
+    note: 'Cực hay bẫy: KHÔNG dùng かどうか khi trong vế đã có từ để hỏi (何・どこ・いつ...), chỉ dùng か thôi và bỏ だ!',
+    exJp: '会議が何時に終わるか分かりません。',
+    exKana: 'かいぎがなんじにおわるかわかりません。',
+    exVi: 'Tôi không biết cuộc họp kết thúc lúc mấy giờ.',
+    qSentence: '一番近い銀行がどこ（　　　）教えてください。',
+    qVi: 'Xin hãy chỉ cho tôi ngân hàng gần nhất ở đâu.',
+    qAnswer: 'か',
+    qDistractors: ['だか', 'かどうか', 'かを']
+  },
+  {
+    id: 75,
+    group: 'Hành động & Thông dụng',
+    pattern: '～さ (Danh từ hóa tính từ)',
+    form: 'Aい (bỏ い) / Aな (bỏ な) + さ (Ngoại lệ: いい → よさ)',
+    meaning: 'Độ... / Chiều... (高さ・重さ・長さ・大きさ・大切さ)',
+    note: 'Biến tính từ thành danh từ đo lường mức độ khách quan.',
+    exJp: 'スーツケースの重さを量ってください。',
+    exKana: 'スーツケースのおもさをはかってください。',
+    exVi: 'Xin hãy cân trọng lượng của chiếc vali.',
+    qSentence: 'この川の（　　　）はどのくらいありますか。',
+    qVi: 'Độ sâu của con sông này khoảng bao nhiêu?',
+    qAnswer: '深さ',
+    qDistractors: ['深いさ', '深くさ', '深みさ']
+  },
+  {
+    id: 76,
+    group: 'Trạng thái & Diễn biến',
+    pattern: '～くする / ～にする',
+    form: 'Aい → く + する | Aな / N + に + する',
+    meaning: 'Làm cho trở nên...; Quyết định chọn (món ăn/thời gian)',
+    note: 'Đối lập với ～くなる / ～になる (tự trở nên). Đi với N + にする ở quán ăn mang nghĩa "Tôi chọn món N".',
+    exJp: '部屋をきれいにしてから出かけます。',
+    exKana: 'へやをきれいにしてからでかけます。',
+    exVi: 'Tôi dọn phòng cho sạch đẹp rồi mới ra ngoài.',
+    qSentence: 'テレビの音をもう少し（　　　）してください。',
+    qVi: 'Hãy vặn nhỏ tiếng tivi xuống một chút.',
+    qAnswer: '小さく',
+    qDistractors: ['小さいに', '小さくて', '小さいく']
+  },
+  {
+    id: 77,
+    group: 'Trạng thái & Diễn biến',
+    pattern: '～がる / ～たがる',
+    form: 'Aい(bỏ い) / Aな + がる | Vたい(bỏ い) + がる (thường chia ～がっている)',
+    meaning: '(Người thứ ba) tỏ vẻ... / muốn làm...',
+    note: 'Trong tiếng Nhật, ほしい・たい・うれしい・悲しい không dùng trực tiếp cho ngôi thứ 3 ở câu trần thuật → phải đổi sang ～がっている!',
+    exJp: '子供は新しいおもちゃを欲しがっています。',
+    exKana: 'こどもはあたらしいおもちゃをほしがっています。',
+    exVi: 'Đứa trẻ đang rất muốn có món đồ chơi mới.',
+    qSentence: '弟も一緒に海へ（　　　）います。',
+    qVi: 'Em trai tôi cũng đang muốn đi biển cùng.',
+    qAnswer: '行きたがって',
+    qDistractors: ['行きたくて', '行きたいで', '行きそうで']
+  },
+  {
+    id: 78,
+    group: 'Hội thoại & Đề thi gần đây',
+    pattern: '～てほしい / ～ないでほしい',
+    form: 'Người + に + Vて / Vないで + ほしい',
+    meaning: 'Muốn ai đó làm / đừng làm gì cho mình',
+    note: 'Bẫy cực hay ra đề gần đây: Mình tự muốn làm dùng Vたい; Muốn NGƯỜI KHÁC làm dùng [Người に Vてほしい]!',
+    exJp: '両親にはいつまでも元気でいてほしいです。',
+    exKana: 'りょうしんにはいつまでもげんきでいてほしいです。',
+    exVi: 'Tôi muốn bố mẹ mãi mãi khỏe mạnh.',
+    qSentence: 'ここでタバコを（　　　）ほしいんですが。',
+    qVi: 'Tôi muốn bạn đừng hút thuốc ở đây.',
+    qAnswer: '吸わないで',
+    qDistractors: ['吸わなくて', '吸いたくない', '吸わない']
+  },
+  {
+    id: 79,
+    group: 'Trạng thái & Diễn biến',
+    pattern: 'Vます + 出す / 始める / 終わる / 続ける',
+    form: 'Vます(bỏ ます) + 出す (bất chợt) / 始める (bắt đầu) / 終わる (xong) / 続ける (tiếp tục)',
+    meaning: 'Bật ra làm... / Bắt đầu... / Làm xong... / Tiếp tục...',
+    note: '～出す khác ～始める ở chỗ diễn tả việc xảy ra ĐỘT NGỘT (急に降り出す, 急に泣き出す, 走り出す).',
+    exJp: '空が暗くなって、急に雨が降り出しました。',
+    exKana: 'そらがくらくなって、きゅうにあめがふりだしました。',
+    exVi: 'Bầu trời tối sầm lại rồi đột nhiên mưa đổ xuống.',
+    qSentence: '借りた小説を昨日やっと（　　　）終わりました。',
+    qVi: 'Hôm qua cuối cùng tôi cũng đã đọc xong cuốn tiểu thuyết mượn.',
+    qAnswer: '読み',
+    qDistractors: ['読んで', '読む', '読んだ']
+  },
+  {
+    id: 80,
+    group: 'Mục đích & Nguyên nhân',
+    pattern: '～までに vs ～まで',
+    form: 'Thời điểm + までに + V(1 lần) | Thời điểm + まで + V(kéo dài)',
+    meaning: 'Trước thời hạn chót (までに) ↔ Liên tục cho đến tận lúc (まで)',
+    note: 'Câu tủ đề JLPT N4! Nhìn động từ cuối câu: nộp/trả/liên lạc (1 điểm) → までに; đợi/ngủ/làm việc (kéo dài) → まで.',
+    exJp: 'この本は来週の火曜日までに返してください。',
+    exKana: 'このほんはらいしゅうのかようびまでにかえしてください。',
+    exVi: 'Cuốn sách này hãy trả trước thứ Ba tuần sau nhé.',
+    qSentence: '締め切りは明日ですから、今日の5時（　　　）振り込んでください。',
+    qVi: 'Vì hạn chót là ngày mai nên hãy chuyển khoản trước 5 giờ nhé.',
+    qAnswer: 'までに',
+    qDistractors: ['まで', 'にまで', 'までで']
+  },
+  {
+    id: 81,
+    group: 'Trạng thái & Diễn biến',
+    pattern: '～間に vs ～間',
+    form: 'Vている / Nの + 間に + V(1 lần) | Vている / Nの + 間 + V(suốt khoảng)',
+    meaning: 'Trong lúc... thì xảy ra (間に) ↔ Suốt trong lúc... (間)',
+    note: 'Y hệt までに/まで: Hành động vế sau xảy ra gọn trong 1 thời điểm (trộm vào, dọn xong, mua đồ) → 間に; kéo dài suốt → 間.',
+    exJp: '赤ちゃんが寝ている間に、洗濯をしてしまいます。',
+    exKana: 'あかちゃんがねているあいだに、せんたくをしてしまいます。',
+    exVi: 'Tranh thủ lúc em bé đang ngủ, tôi giặt đồ cho xong.',
+    qSentence: '留守の（　　　）、宅配便が来たようです。',
+    qVi: 'Trong lúc tôi vắng nhà, hình như người giao hàng đã tới.',
+    qAnswer: '間に',
+    qDistractors: ['間', '間で', '間を']
+  },
+  {
+    id: 82,
+    group: 'Thể động từ & Kính ngữ',
+    pattern: 'Thể bị động sai khiến (Vさせられる)',
+    form: 'V1: u→a+せられる (rút gọn: a+される, trừ đuôi す) | V2: る→させられる | する→させられる',
+    meaning: 'Bị bắt phải làm gì (ngoài ý muốn)',
+    note: 'Câu phân loại điểm cao N4! Nhóm 1 hay rút gọn: 書かせられる → 書かされる, 飲まされる, 待たされる (riêng 話させられる KHÔNG rút gọn!).',
+    exJp: '子供のころ、母に嫌いな野菜を食べさせられました。',
+    exKana: 'こどものころ、ははにきらいなやさいをたべさせられました。',
+    exVi: 'Hồi nhỏ tôi bị mẹ bắt ăn rau mình ghét.',
+    qSentence: '遅刻して、先生に廊下に1時間（　　　）。',
+    qVi: 'Vì đi muộn nên tôi bị thầy bắt đứng ngoài hành lang 1 tiếng.',
+    qAnswer: '立たされました',
+    qDistractors: ['立たせました', '立てました', '立ちました']
+  },
+  {
+    id: 83,
+    group: 'Thể động từ & Kính ngữ',
+    pattern: 'Tôn kính ngữ đặc biệt (いらっしゃる・おっしゃる...)',
+    form: '行く/来る/いる→いらっしゃる | 食べる/飲む→召し上がる | 言う→おっしゃる | 見る→ご覧になる | する→なさる | 知っている→ご存じだ',
+    meaning: 'Động từ Tôn kính bất quy tắc (nâng người trên)',
+    note: 'Chắc chắn có mặt trong đề JLPT N4! Nhớ 5 chữ biến thành イ khi chia ます: いらっしゃいます, おっしゃいます, なさいます, くださいます.',
+    exJp: 'どうぞたくさん召し上がってください。',
+    exKana: 'どうぞたくさんめしあがってください。',
+    exVi: 'Xin mời quý khách dùng thật nhiều ạ.',
+    qSentence: '課長はさっき会議室に（　　　）よ。',
+    qVi: 'Trưởng phòng vừa nãy ở trong phòng họp đấy ạ.',
+    qAnswer: 'いらっしゃいました',
+    qDistractors: ['おりました', '参りました', '伺いました']
+  },
+  {
+    id: 84,
+    group: 'Thể động từ & Kính ngữ',
+    pattern: 'Khiêm nhường ngữ đặc biệt (参る・おる・伺う・拝見する...)',
+    form: '行く/来る→参る・伺う | いる→おる | 食べる/飲む/もらう→いただく | 言う→申す | 見る→拝見する | 聞く/訪ねる→伺う | する→いたす',
+    meaning: 'Động từ Khiêm nhường bất quy tắc (hạ hành động của BẢN THÂN)',
+    note: 'Bẫy kinh điển: Chủ ngữ là 私 / 弊社 (công ty tôi) → TUYỆT ĐỐI chọn nhóm này, không chọn いらっしゃる / ご覧になる!',
+    exJp: '送っていただいた資料を拝見しました。',
+    exKana: 'おくっていただいたしりょうをはいけんしました。',
+    exVi: 'Tôi đã xem tài liệu mà ngài gửi cho rồi ạ.',
+    qSentence: '明日10時に御社へ（　　　）。よろしくお願いいたします。',
+    qVi: '10 giờ sáng mai tôi sẽ xin phép đến quý công ty ạ.',
+    qAnswer: '伺います',
+    qDistractors: ['いらっしゃいます', 'ご覧になります', 'おっしゃいます']
+  },
+  {
+    id: 85,
+    group: 'Hội thoại & Đề thi gần đây',
+    pattern: 'Rút gọn hội thoại (～ちゃう / ～とく / ～てる / ～なきゃ)',
+    form: 'てしまう→ちゃう | でしまう→じゃう | ておく→とく | ている→てる | なければならない→なきゃ/なくちゃ',
+    meaning: 'Dạng nói tắt cực phổ biến trong hội thoại & Nghe hiểu N4',
+    note: 'Xuất hiện dày đặc trong các câu hội thoại Mondai 1 & Nghe hiểu những năm gần đây!',
+    exJp: 'あ、もう時間だ。早く行かなきゃ！',
+    exKana: 'あ、もうじかんだ。はやくいかなきゃ！',
+    exVi: 'Á, đến giờ mất rồi. Phải đi nhanh thôi!',
+    qSentence: 'A:「ケーキは？」 B:「ごめん、さっき全部食べ（　　　）！」',
+    qVi: 'A: "Bánh đâu rồi?" B: "Xin lỗi, nãy tớ lỡ ăn hết sạch mất rồi!"',
+    qAnswer: 'ちゃった',
+    qDistractors: ['といた', 'てある', 'ちゃう']
   }
 ];
 
@@ -1110,6 +1487,70 @@ const JLPT_TRAP_QUESTIONS = [
     answer: 'お帰りになりました',
     distractors: ['お帰りしました', '帰らせました', '帰られましたか'],
     rule: 'Hành động của người trên (Giám đốc 社長) → dùng Tôn kính ngữ おVになる (おVする là Khiêm nhường cho bản thân).'
+  },
+  {
+    tag: 'Bẫy Đề Gần Đây',
+    prompt: '財布を忘れて、電車に（　　　）困りました。',
+    speak: '財布を忘れて、電車に乗れなくて困りました',
+    answer: '乗れなくて',
+    distractors: ['乗れないで', '乗らないで', '乗れずに'],
+    rule: 'Vế sau là cảm xúc/rắc rối (困りました) → dùng ～なくて chỉ NGUYÊN NHÂN (không dùng ないで).'
+  },
+  {
+    tag: 'Bẫy Đề Gần Đây',
+    prompt: 'レポートは金曜日の5時（　　　）出してください。',
+    speak: 'レポートは金曜日の5時までに出してください',
+    answer: 'までに',
+    distractors: ['まで', 'に', 'の間'],
+    rule: 'Động từ 出す (nộp) là hành động 1 thời điểm trước hạn chót → chốt ngay までに (まで chỉ dùng cho hành động kéo dài như 働く/待つ).'
+  },
+  {
+    tag: 'Bẫy Đề Gần Đây',
+    prompt: '私が留守の（　　　）、友達が遊びに来ました。',
+    speak: '私が留守の間に、友達が遊びに来ました',
+    answer: '間に',
+    distractors: ['間', 'うちにから', 'までに'],
+    rule: 'Hành động "bạn ghé đến" xảy ra tại 1 điểm trong khoảng vắng nhà → dùng 間に (間 đi với hành động kéo dài suốt từ đầu đến cuối).'
+  },
+  {
+    tag: 'Bẫy Đề Gần Đây',
+    prompt: '風邪をひいたなら、今日はお風呂に（　　　）ほうがいいですよ。',
+    speak: '風邪をひいたなら、今日はお風呂に入らないほうがいいですよ',
+    answer: '入らない',
+    distractors: ['入らなかった', '入ったない', '入るない'],
+    rule: 'Lời khuyên ～ほうがいい: Khẳng định dùng Vた (入ったほうがいい), Phủ định dùng Vない hiện tại (入らないほうがいい)!'
+  },
+  {
+    tag: 'Bẫy Đề Gần Đây',
+    prompt: '母は私に医者になって（　　　）そうです。',
+    speak: '母は私に医者になってほしいそうです',
+    answer: 'ほしい',
+    distractors: ['たい', 'たがる', 'ほしがる'],
+    rule: 'Cấu trúc [Người A は Người B に Vてほしい]: muốn người B làm gì đó (không dùng Vたい cho hành động của người khác!).'
+  },
+  {
+    tag: 'Bẫy Đề Gần Đây',
+    prompt: '会議が何時に（　　　）教えてください。',
+    speak: '会議が何時に始まるか教えてください',
+    answer: '始まるか',
+    distractors: ['始まるかどうか', '始まりますか', '始まるだか'],
+    rule: 'Trong câu đã có từ để hỏi (何時に) → chỉ dùng Vる + か, CẤM chọn かどうか!'
+  },
+  {
+    tag: 'Bẫy Đề Gần Đây',
+    prompt: '先生からいただいたお手紙を（　　　）。',
+    speak: '先生からいただいたお手紙を拝見しました',
+    answer: '拝見しました',
+    distractors: ['ご覧になりました', 'お目にかかりました', '伺いました'],
+    rule: 'Mình là người đọc thư của thầy → dùng Khiêm nhường ngữ của 見る là 拝見する (ご覧になる là thầy xem!).'
+  },
+  {
+    tag: 'Bẫy Đề Gần Đây',
+    prompt: 'A:「明日の資料は？」 B:「もうコピーし（　　　）よ。」(Tớ photo sẵn rồi đấy)',
+    speak: 'もうコピーしといたよ',
+    answer: 'といた',
+    distractors: ['ちゃった', 'てある', 'なきゃ'],
+    rule: 'Khẩu ngữ hội thoại: ～ておいた (đã chuẩn bị sẵn) rút gọn thành ～といた (コピーしといた).'
   }
 ];
 
@@ -1174,9 +1615,234 @@ const GRAMMAR_PARTICLES = {
   57: 'Vて + いただけませんか (hay có すみませんが ở đầu câu)',
   58: 'Chủ ngữ là người trên (先生・社長 は) + お + Vます + になる',
   59: 'Chủ ngữ là bản thân (私は) + お + Vます + する / ご + N + する',
-  60: 'お + Vます + ください | ご + Danh từ Hán Nhật + ください'
+  60: 'お + Vます + ください | ご + Danh từ Hán Nhật + ください',
+  61: 'Vる・Vた・Aい + んです | Aな・N + な + んです (bắt buộc thêm な!)',
+  62: 'Từ để hỏi (どう/どこ/何...) + Vたら / Vば + いいですか',
+  63: 'N + しか + Phủ định (～ない / ～ません) — cấm đi với khẳng định!',
+  64: 'Đồ vật + が + Tự động từ Vて + います (trạng thái tự nhiên)',
+  65: 'Nên làm: Vた + ほうがいい | Không nên: Vない + ほうがいい',
+  66: '「Chữ/Biển báo」 + と書いてある | 「Từ」 + という + 意味',
+  67: 'Vる / Vた / Nの + とおりに | N + どおりに (予定どおり)',
+  68: 'Vる / Vた / Vない / Aい / Aな+な / N+の + 場合は',
+  69: 'Vないで + Hành động chủ ý | Vなくて + Cảm xúc/Không thể (困る/買えない)',
+  70: 'Vる + かわりに | N + の + かわりに',
+  71: '好き/上手/速い → のが | 忘れる/知っている → のを | Tính chất → のは',
+  72: 'Đầu có [Mệnh đề + のは] ➔ Cuối câu bắt cặp [～からです]',
+  73: 'Vて / Aくて / Nで + Cảm xúc/Trạng thái (vế sau CẤM mệnh lệnh/ý chí!)',
+  74: 'Có từ để hỏi (何/どこ/いつ...) + Thể thông thường (bỏ だ) + か',
+  75: 'Aい(bỏ い) / Aな(bỏ な) + さ (いい → よさ) + が/を/は',
+  76: 'Aい → く + する | Aな / N + に + する',
+  77: 'Ngôi thứ 3 (彼・子供 は) + N を 欲しがっている / Vたがっている',
+  78: 'Người khác + に + Vて / Vないで + ほしい',
+  79: 'Vます (bỏ ます) + 出す / 始める / 終わる / 続ける',
+  80: 'Hạn chót + までに + V(1 lần: 出す/返す) | Mốc + まで + V(kéo dài: 待つ/働く)',
+  81: 'Vている / Nの + 間に + V(1 điểm) | Vている / Nの + 間 + V(suốt khoảng)',
+  82: 'Mình は + Người trên に + Vさせられる (Nhóm 1 rút gọn: V(a)される)',
+  83: 'Chủ ngữ Người trên (先生・社長・お客様 は) + Động từ Tôn kính đặc biệt',
+  84: 'Chủ ngữ Bản thân (私・弊社 は) + Động từ Khiêm nhường đặc biệt',
+  85: 'Hội thoại thân mật: ちゃう(=てしまう) / とく(=ておく) / てる(=ている) / なきゃ(=なければ)'
+};
+
+// Danh sách ID các cấu trúc "Tủ" xuất hiện dày đặc nhất trong đề thi JLPT N4 những năm gần đây
+const HOT_GRAMMAR_IDS = [
+  1, 2, 3, 4, 5, 10, 11, 13, 14, 16, 17, 18, 19, 21, 22, 23, 24, 26,
+  31, 32, 33, 34, 35, 36, 41, 42, 43, 44, 45, 46, 48, 49, 51, 53, 54,
+  56, 57, 58, 59, 61, 62, 63, 64, 65, 67, 68, 69, 71, 72, 73, 74, 77,
+  78, 79, 80, 81, 82, 83, 84, 85
+];
+
+// Mẹo lướt đề 3 giây (Scan & Solve) cho từng cấu trúc 1..85
+const GRAMMAR_SCAN_TIPS = {
+  1: 'Thấy 一度 / どうか + muốn biết kết quả ➔ Khoanh Vてみます!',
+  2: 'Thấy ～の前に / ～のために (chuẩn bị sẵn) ➔ Khoanh Vておきます (khẩu ngữ: ～とく)!',
+  3: 'Thấy うっかり / 残念 / 全部 (lỡ làm hoặc xong sạch) ➔ Khoanh Vてしまいました (～ちゃった)!',
+  4: 'Thấy [Đồ vật + が] + Tha động từ Vて (開けて・書いて・置いて) ➔ Khoanh あります (loại います)!',
+  5: 'Tính từ い/な mất đuôi + mức độ vượt quá ➔ Khoanh すぎます (chú ý 難しすぎます không có い)!',
+  6: 'Nói tính chất đồ vật dễ dùng (軽くて・大きくて...) + Vます bỏ ます ➔ Khoanh やすい!',
+  7: 'Nói trở ngại khó làm (複雑で・声が小さくて...) + Vます bỏ ます ➔ Khoanh にくい!',
+  8: '2 hành động cùng 1 người làm song song, trước chỗ trống là Vます bỏ ます ➔ Khoanh ながら!',
+  9: 'Thấy trợ từ も lặp lại liệt kê nhiều lý do ➔ Khoanh し!',
+  10: 'Giữ nguyên trạng thái cũ mà làm việc tiếp (つけたまま寝る / 靴のまま) ➔ Khoanh まま (N phải có の)!',
+  11: 'Vế sau có mệnh lệnh/nhờ vả/rủ rê sau khi V1 xong (着いたら電話して) ➔ Khoanh たら (loại と/ば)!',
+  12: 'Điều kiện giả định hoặc đi cặp ば～ほど ➔ Khoanh Vば / Aければ!',
+  13: 'Quy luật tự nhiên, bấm nút máy móc, chỉ đường + vế sau KHÔNG mệnh lệnh ➔ Khoanh と!',
+  14: 'Lặp lại danh từ/ý đối phương vừa nêu để khuyên nhủ ➔ Khoanh なら (N không có だ)!',
+  15: 'Vế sau trái ngược dự đoán dù điều kiện A xảy ra ➔ Khoanh ても / でも!',
+  16: 'Đầu câu thấy いくら / どんなに / たとえ ➔ Mắt quét tìm ngay đáp án ～ても / ～でも!',
+  17: 'Phàn nàn/tiếc nuối thực tế đã xảy ra ngược kỳ vọng ➔ Khoanh のに (N/Aな phải thêm な)!',
+  18: 'Thấy [Aければ Aい ___] hoặc [Vば Vる ___] lặp 2 lần cùng 1 từ ➔ Khoanh ngay ほど!',
+  19: 'Không có từ để hỏi + cuối câu là 分からない / 確かめる / 聞く ➔ Khoanh かどうか!',
+  20: 'Biển cấm ➔ Vてはいけません | Không cần thiết (vì nghỉ/miễn phí) ➔ Vなくてもいい!',
+  21: 'Nhìn trực tiếp (今にも降りそう / おいしそう) ➔ Bỏ ます / bỏ い + そうだ (いい ➔ よさそう)!',
+  22: 'Đầu câu có ～によると (theo nguồn tin) ➔ Giữ nguyên Vる / Aい / Nだ + そうだ!',
+  23: 'Cảm nhận qua âm thanh/mùi/tình hình (変な音がする...) ➔ Khoanh ようです (N phải có の)!',
+  24: 'Tin đồn có cơ sở hoặc "đúng chất" (春らしい) ➔ Khoanh らしい (N/Aな bỏ だ, cấm thêm の/な)!',
+  25: 'Đầu câu có もしかしたら hoặc đoán 50/50 ➔ Khoanh かもしれません (N/Aな bỏ だ)!',
+  26: 'Vế trước nêu căn cứ chắc chắn (～から) + suy luận logic ➔ Khoanh はずです (Nの / Aなな)!',
+  27: 'Sau danh từ chỉ nguồn tin (新聞・天気予報・ニュース) + cuối câu có そうだ ➔ Khoanh によると!',
+  28: 'Giới thiệu tên riêng/thuật ngữ cho danh từ phía sau ➔ Khoanh という!',
+  29: 'Trước 思う / 言う / 書く trích dẫn nội dung ➔ Khoanh trợ từ と!',
+  30: 'Đầu câu có たぶん / きっと ➔ Cuối câu chốt でしょう (Aな/N bỏ だ)!',
+  31: 'Biến đổi từ không thể sang CÓ THỂ (話せる・泳げる・見える) ➔ Khoanh ようになりました!',
+  32: 'Duy trì thói quen/nỗ lực hằng ngày (毎日～ / 忘れない～) + しています ➔ Khoanh ように!',
+  33: 'Tự BẢN THÂN quyết định (Vる/Vない) + しました ➔ Khoanh ことに!',
+  34: 'Quyết định từ công ty/nhà trường/lịch trình khách quan ➔ Khoanh ことになりました!',
+  35: 'Thấy 今 / ちょうど / これから + nhấn mạnh thời điểm ➔ Khoanh ところだ!',
+  36: 'Thấy さっき / 先月 / 先週 + Vた (cảm giác vừa mới) ➔ Khoanh ばかり!',
+  37: 'Thấy だんだん (đến nay) ➔ Vてきました | Thấy これから (về sau) ➔ Vていきます!',
+  38: 'Trình tự làm xong A mới làm B: trước あとで bắt buộc chọn Vた hoặc Nの!',
+  39: 'Ý định cá nhân trong đầu: chọn Vる / Vない + つもりです (cấm dùng Nのつもり với lịch trình)!',
+  40: 'Lịch trình công tác/cuộc họp: chọn Vる / Nの + 予定です!',
+  41: 'Danh từ + の (健康のために) HOẶC Động từ có ý chí cùng chủ ngữ ➔ Khoanh ために!',
+  42: 'Trước chỗ trống là Thể khả năng / Tự động từ / Vない ➔ Khoanh ngay ように (loại ために)!',
+  43: 'Phía sau là 使う / 便利 / 必要 / 時間・お金がかかる ➔ Khoanh のに (trước là Vる)!',
+  44: 'Nêu lý do lịch sự xin phép/nhờ vả: chú ý N/Aな phải chọn なので (loại だので / ので)!',
+  45: 'Vế sau là kết quả TỐT ĐẸP / biết ơn (合格した・治った) ➔ Khoanh おかげで!',
+  46: 'Vế sau là kết quả XẤU / đổ lỗi (遅れた・失敗した・痛い) ➔ Khoanh せいで!',
+  47: 'Sau N đi với động từ tìm hiểu/viết/hỏi (調べる・書く・話す) ➔ Khoanh について!',
+  48: 'Sau N đi với 違う / 変わる (tùy theo...) hoặc câu bị động phát minh ➔ Khoanh によって!',
+  49: 'Đuôi câu PHỦ ĐỊNH (～ない) trong câu so sánh 2 đối tượng ➔ Khoanh ngay ほど (loại より)!',
+  50: 'Ghép ngay sau Danh từ Hán Nhật 2 chữ (会議・使用・修理・授業) chỉ đang diễn ra ➔ 中 (ちゅう)!',
+  51: 'Tân ngữ đi với が (日本語が...) + chỉ năng lực/điều kiện ➔ Chọn Thể khả năng (Vえる/られる)!',
+  52: 'Đi trước と思っています chỉ dự định ➔ Chọn Thể ý chí (～おう / ～よう)!',
+  53: 'Chủ ngữ bị người khác (に) tác động (褒められる・踏まれる・叱られる) ➔ Chọn Thể bị động!',
+  54: 'Bố mẹ/Sếp bắt hoặc cho phép cấp dưới/con cái làm ➔ Chọn Thể sai khiến (Vせる/させる)!',
+  55: 'Có 私に + ～ください / ～いただけませんか (xin phép cho mình làm) ➔ Chọn V(sai khiến)て!',
+  56: 'Mình là chủ ngữ (私は) + Người に ➔ もらう | Người khác là chủ ngữ (友達が) làm cho mình ➔ くれる!',
+  57: 'Nhờ cấp trên/người lạ cực lịch sự (すみませんが...) ➔ Khoanh Vていただけませんか!',
+  58: 'Chủ ngữ là 先生・社長・部長・お客様 ➔ Chọn お + Vます + になります (cấm chọn おVします)!',
+  59: 'Chủ ngữ là 私 (làm giúp hướng tới người trên) ➔ Chọn お + Vます + します!',
+  60: 'Câu thông báo lịch sự cho khách: chữ thuần Nhật dùng おVください, chữ Hán 2 chữ dùng ごNください!',
+  61: 'Giải thích lý do hoặc mở lời nhờ vả: nếu trước là Danh từ/Aな ➔ Khoanh なんです (loại だんです)!',
+  62: 'Có từ để hỏi (どう・どこ・どの...) xin chỉ dẫn ở cuối câu ➔ Khoanh Vたらいいですか!',
+  63: 'Nhìn cuối câu thấy PHỦ ĐỊNH (～ない/～ません) mà mang nghĩa "chỉ" ➔ Khoanh しか (loại だけ)!',
+  64: 'Thấy [Đồ vật + が] + Tự động từ (閉まって・壊れて・ついて・破れて) ➔ Khoanh います!',
+  65: 'Khuyên NÊN làm ➔ Vた + ほうがいい | Khuyên ĐỪNG làm ➔ Vない + ほうがいい!',
+  66: 'Thấy dấu ngoặc kép 「...」 trên biển báo/tờ giấy ➔ と書いてあります / という意味です!',
+  67: 'Làm y hệt mẫu/lời dặn/mũi tên ➔ Vる/Vた/Nの + とおりに (ghép thẳng N + どおりに)!',
+  68: 'Trước 場合は: Danh từ chọn の, Tính từ な chọn な, Động từ chọn Vる/Vた/Vない!',
+  69: 'Không làm A mà đi làm B ➔ Vないで | Vì không A nên kẹt/buồn (困る・残念) ➔ Vなくて!',
+  70: 'Làm thay người khác (部長のかわりに) hoặc đổi công qua lại ➔ Khoanh かわりに!',
+  71: 'Sau の là 好き/上手/下手/速い ➔ のが | Sau の là 忘れる/知る ➔ のを | Còn lại ➔ のは!',
+  72: 'Cuối câu có ～からです ➔ Chỗ trống sau mệnh đề đầu chốt ngay のは!',
+  73: 'Nguyên nhân bằng Vて/Nで ➔ Vế sau chỉ được là cảm xúc/không thể (CẤM chọn mệnh lệnh/rủ rê)!',
+  74: 'Đã có từ để hỏi (何・どこ・いつ・誰) + 教える/分かる ➔ Khoanh [bỏ だ + か] (CẤM chọn かどうか)!',
+  75: 'Có trợ từ の phía trước (川の___ / 荷物の___) đo kích thước/mức độ ➔ Chọn A(bỏ い/な) + さ!',
+  76: 'Sau chỗ trống là します/してください (tự tay chỉnh mức độ) ➔ Aい đổi thành ～く / Aな・N thêm に!',
+  77: 'Chủ ngữ là NGÔI THỨ 3 (子供・弟・彼は) muốn cái gì/muốn làm gì ➔ Khoanh 欲しがっている / Vたがっている!',
+  78: 'Có [Người khác + に] mà muốn họ làm gì ➔ Khoanh Vてほしい / Vないでほしい (loại Vたい)!',
+  79: 'Thấy 急に (đột nhiên) + Vます bỏ ます ➔ Khoanh 出す (降り出す・泣き出す・走り出す)!',
+  80: 'Động từ 1 điểm (出す・返す・連絡する・振り込む) ➔ までに | Động từ kéo dài (待つ・働く・寝る) ➔ まで!',
+  81: 'Sự việc xen vào 1 điểm (泥棒が入る・宅配便が来る) ➔ 間に | Kéo dài suốt từ đầu đến cuối ➔ 間!',
+  82: 'Chủ ngữ (私) bị cấp trên/mẹ (に) ép làm việc mệt/ghét ➔ Khoanh Vさせられる / V(a)される!',
+  83: 'Chủ ngữ là 先生/社長/お客様: đi/đến/ở ➔ いらっしゃる | nói ➔ おっしゃる | ăn ➔ 召し上がる | xem ➔ ご覧になる!',
+  84: 'Chủ ngữ là 私: đi/đến ➔ 参る/伺う | ở ➔ おる | nói ➔ 申す | xem ➔ 拝見する | hỏi/thăm ➔ 伺う!',
+  85: 'Hội thoại: ちゃう=てしまう | じゃう=でしまう | とく=ておく | てる=ている | なきゃ=なければならない!'
+};
+
+// Dữ liệu Bảng Lướt Nhanh Đề Thi JLPT N4 (5 phần thực chiến phòng thi)
+const GRAMMAR_FAST_SCAN_SECTIONS = {
+  signals: [
+    { cue: '～によると (Theo nguồn tin...)', pick: '～そうだ (Nghe nói: Vる/Aい/Nだ + そうだ)', trap: '～ようだ / bỏ い + そうだ' },
+    { cue: '今にも (Sắp sửa...) / Nhìn trực tiếp', pick: 'Vます(bỏ ます) / Aい(bỏ い) + そうだ', trap: 'Vるそうだ / いいそうだ (phải là よさそう)' },
+    { cue: 'いくら / どんなに / たとえ', pick: '～ても / ～でも (Dù... vẫn)', trap: '～たら / ～ば / ～のに' },
+    { cue: 'もし (Giả sử nếu...)', pick: '～たら / ～ば', trap: '～と (nếu vế sau có mệnh lệnh/ý chí)' },
+    { cue: 'たぶん / きっと', pick: '～でしょう / ～だろう / ～と思う', trap: '～そうです / ～ところです' },
+    { cue: 'N1 は N2 ほど ...', pick: 'Đuôi PHỦ ĐỊNH (～くない / ～ではない)', trap: 'Đuôi khẳng định' },
+    { cue: 'N + しか ...', pick: 'Đuôi PHỦ ĐỊNH (～ない / ～ません)', trap: 'Đuôi khẳng định (nhầm với だけ)' },
+    { cue: '～のは ... (ở vế đầu giải thích)', pick: '～からです (ở cuối câu)', trap: '～から / ～ので lửng' },
+    { cue: 'Có từ để hỏi (何・どこ・いつ・誰...)', pick: 'Thể thông thường (bỏ だ) + か', trap: '～かどうか / ～だか' },
+    { cue: 'KHÔNG có từ để hỏi + 分からない/聞く', pick: 'Thể thông thường (bỏ だ) + かどうか', trap: '～か không' },
+    { cue: 'さっき / 先週 / 先月 + Vた', pick: '～ばかり (vừa mới)', trap: '～ところ (nếu đã cách vài ngày/tuần)' },
+    { cue: '今 / ちょうど + Vる・Vている・Vた', pick: '～ところだ (đúng lúc sắp/đang/vừa)', trap: 'Vるばかり' },
+    { cue: '後ろに 使う / 便利 / 必要 / かかる', pick: 'Vる + のに (để dùng vào việc...)', trap: '～ために / ～ように' },
+    { cue: 'Trước chỗ trống là V khả năng / Vない', pick: '～ように (để có thể / để không...)', trap: '～ために' },
+    { cue: 'Đồ vật + が + Tha động từ Vて', pick: '～てあります (được làm sẵn)', trap: '～ています' },
+    { cue: 'Ngôi thứ 3 (子供・彼は) + muốn/thích', pick: '～たがっている / 欲しがっている', trap: '～たいです / ～ほしいです' }
+  ],
+  pairs: [
+    {
+      title: '1. ように vs ために (Cùng dịch là "Để")',
+      left: 'ように: Trước là Thể khả năng (話せる), Tự động từ (聞こえる・治る) hoặc Vない (忘れない). Không đi sau Nの!',
+      right: 'ために: Trước là Danh từ + の (健康のために) HOẶC Động từ có ý chí (買う・留学する) cùng chủ ngữ.'
+    },
+    {
+      title: '2. ないで vs なくて (Cùng là phủ định nối câu)',
+      left: 'ないで: Không làm A mà làm B (傘を持たないで出かける) / Làm B thay vì A. Đi được với mệnh lệnh vế sau.',
+      right: 'なくて: VÌ không A nên B — vế sau luôn là cảm xúc, rắc rối, không thể (お金がなくて買えない・困る).'
+    },
+    {
+      title: '3. までに vs まで (Trước hạn vs Đến tận lúc)',
+      left: 'までに: Trước thời hạn chót + Động từ 1 điểm (出す・返す・連絡する・申し込む・振り込む).',
+      right: 'まで: Liên tục suốt đến mốc đó + Động từ kéo dài (働く・待つ・寝る・いる・勉強する).'
+    },
+    {
+      title: '4. 間に vs 間 (Trong lúc)',
+      left: '間に: Sự việc xảy ra gọn 1 khoảnh khắc trong khoảng đó (寝ている間に掃除した / 留守の間に来た).',
+      right: '間: Hành động kéo dài suốt từ đầu đến cuối khoảng đó (夏休みの間、国にいました).'
+    },
+    {
+      title: '5. Vてある vs Vている (Trạng thái đồ vật)',
+      left: 'N が + Tha động từ + てある: Ai đó cố tình làm sẵn có mục đích (窓が開けてあります・書いてあります).',
+      right: 'N が + Tự động từ + ている: Miêu tả trạng thái tự nhiên trước mắt (窓が開いています・壊れています).'
+    },
+    {
+      title: '6. ことにする vs ことになる (Quyết định)',
+      left: 'ことにする: Tự MÌNH chủ động quyết định (毎日走ることにしました).',
+      right: 'ことになる: Tổ chức / công ty / hoàn cảnh quyết định khách quan (来月出張することになりました).'
+    },
+    {
+      title: '7. ようになる vs ようにする (Biến đổi vs Cố gắng)',
+      left: 'ようになる: Sự thay đổi năng lực/thói quen đã thành kết quả (泳げるようになりました).',
+      right: 'ようにする: Đang cố gắng duy trì hành động đều đặn (遅れないようにしています).'
+    },
+    {
+      title: '8. おかげで vs せいで (Nhờ có vs Tại vì)',
+      left: 'おかげで: Kết quả TỐT, mang hàm ý biết ơn (先生のおかげで合格した).',
+      right: 'せいで: Kết quả XẤU, mang hàm ý đổ lỗi/tiếc nuối (雨のせいで遅れた).'
+    },
+    {
+      title: '9. のに vs ので (Nối bằng な sau Danh từ/Aな!)',
+      left: 'のに: Mặc dù A nhưng lại B (trái kỳ vọng: 静かなのに眠れない・日曜日なのに働く).',
+      right: 'ので: Vì A nên B (thuận chiều lịch sự: 静かなので住みやすい・雨なので休む).'
+    },
+    {
+      title: '10. Vたい vs Vてほしい (Muốn làm)',
+      left: '私は + Vたい: Chính MÌNH muốn thực hiện hành động đó.',
+      right: '私は [Người khác に] + Vてほしい / Vないでほしい: Muốn NGƯỜI KHÁC làm / đừng làm.'
+    }
+  ],
+  colloquial: [
+    { short: '～ちゃう / ～ちゃった', full: '～てしまう / ～てしまった', ex: '忘れちゃった (= 忘れてしまった: lỡ quên mất rồi)' },
+    { short: '～じゃう / ～じゃった', full: '～でしまう / ～でしまった', ex: '全部飲んじゃった (= 飲んでしまった: uống sạch rồi)' },
+    { short: '～とく / ～といた', full: '～ておく / ～ておいた', ex: 'ホテル予約しとくね (= 予約しておくね: đặt sẵn nhé)' },
+    { short: '～どく / ～どいた', full: '～でおく / ～でおいた', ex: '資料を読んどいて (= 読んでおいて: đọc sẵn đi)' },
+    { short: '～てる / ～でる', full: '～ている / ～でいる', ex: 'もう知ってるよ (= 知っているよ: biết rồi)' },
+    { short: '～なきゃ / ～なくちゃ', full: '～なければならない', ex: '早く帰らなきゃ (= 帰らなければならない: phải về thôi)' },
+    { short: '～って (cuối/giữa câu)', full: '～と言っていた / ～そうだ / ～という', ex: '明日雨だって (= 雨だそうだ: nghe bảo mai mưa đấy)' }
+  ],
+  keigo: [
+    { base: '行く・来る (Đi / Đến)', sonkei: 'いらっしゃる / おいでになる', kenjou: '参る (まいる) / 伺う (うかがう)' },
+    { base: 'いる (Ở)', sonkei: 'いらっしゃる', kenjou: 'おる' },
+    { base: '食べる・飲む (Ăn / Uống)', sonkei: '召し上がる (めしあがる)', kenjou: 'いただく' },
+    { base: '言う (Nói)', sonkei: 'おっしゃる', kenjou: '申す (もうす) / 申し上げる' },
+    { base: '見る (Xem)', sonkei: 'ご覧になる (ごらんになる)', kenjou: '拝見する (はいけんする)' },
+    { base: 'する (Làm)', sonkei: 'なさる', kenjou: 'いたす' },
+    { base: '聞く・訪ねる (Hỏi / Thăm)', sonkei: 'お聞きになる / 訪ねられる', kenjou: '伺う (うかがう)' },
+    { base: '知っている (Biết)', sonkei: 'ご存じだ (ごぞんじです)', kenjou: '存じる / 存じ上げる (ぞんじます)' },
+    { base: '会う (Gặp)', sonkei: 'お会いになる', kenjou: 'お目にかかる' },
+    { base: 'くれる / もらう (Cho / Nhận)', sonkei: 'くださる (người trên cho mình)', kenjou: 'いただく (mình nhận từ người trên)' }
+  ],
+  starTips: [
+    'Bước 1 — Khóa đầu & khóa đuôi trước: Nhìn ngay chữ sát TRƯỚC gạch đầu tiên (VD: có の → gạch 1 phải là Danh từ; có いくら → tìm ～ても) và chữ sát SAU gạch cuối cùng (VD: cuối câu là 思います → gạch 4 thường kết thúc bằng と; cuối là ありません → trước đó hay là しか).',
+    'Bước 2 — Ghép các "cặp keo sơn" trong 4 đáp án trước khi xếp vào câu: [Vた + ばかり], [Vる + ように + する], [N1 + の + N2], [疑問詞 + Vる + か], [Aければ + Aい + ほど], [N + に + ついて]. Ghép xong 1 cặp là 4 mảnh chỉ còn 3 mảnh!',
+    'Bước 3 — Kiểm tra quy tắc nối hình thức (接続き): Tính từ な + な + Danh từ/のに/ので; Động từ Vます(bỏ ます) + やすい/にくい/すぎる/ながら/出す; Danh từ + の + ために/おかげで/せいで/まま/場合.'
+  ]
 };
 
 window.GRAMMAR_DATA = GRAMMAR_DATA;
 window.GRAMMAR_PARTICLES = GRAMMAR_PARTICLES;
+window.GRAMMAR_SCAN_TIPS = GRAMMAR_SCAN_TIPS;
+window.HOT_GRAMMAR_IDS = HOT_GRAMMAR_IDS;
+window.GRAMMAR_FAST_SCAN_SECTIONS = GRAMMAR_FAST_SCAN_SECTIONS;
 window.JLPT_TRAP_QUESTIONS = JLPT_TRAP_QUESTIONS;
