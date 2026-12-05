@@ -753,6 +753,33 @@ const RAW_VOCAB_CSV = `
 751,Kanji N4 thường ra thi,変える,かえる,kaeru,Thay đổi,Hán Việt: Biến
 752,Kanji N4 thường ra thi,帰る,かえる,kaeru,Trở về,Hán Việt: Quy
 753,Kanji N4 thường ra thi,丁寧,ていねい,teinei,"Lịch sự, cẩn thận",Hán Việt: Đinh ninh
+754,Tủ JLPT N4 hay ra,だんだん,だんだん,dandan,"Dần dần, từng chút một",Thường đi với ～てくる / ～ていく (thay đổi từ từ)
+755,Tủ JLPT N4 hay ra,すっかり,すっかり,sukkari,"Hoàn toàn, sạch trơn","Hay đi với 忘れる (quên sạch), 治る (khỏi hẳn), 変わる"
+756,Tủ JLPT N4 hay ra,なかなか,なかなか,nakanaka,"Mãi mà không / Khá là","Đi với phủ định (～ない) = mãi không; khẳng định = khá lắm"
+757,Tủ JLPT N4 hay ra,そろそろ,そろそろ,sorosoro,"Sắp sửa, đã đến lúc","Hay dùng khi sắp đi về (そろそろ失礼します) hoặc sắp bắt đầu"
+758,Tủ JLPT N4 hay ra,もうすぐ,もうすぐ,mousugu,"Sắp, chẳng bao lâu nữa",Chỉ thời gian sắp tới gần (もうすぐ夏休みだ)
+759,Tủ JLPT N4 hay ra,とうとう,とうとう,toutou,"Cuối cùng thì (kết quả)",Kết quả sau thời gian dài chờ đợi hoặc lo lắng
+760,Tủ JLPT N4 hay ra,やはり,やはり,yahari,"Quả nhiên, đúng như nghĩ",Dạng lịch sự/văn viết của やっぱり (thường có trong đọc hiểu)
+761,Tủ JLPT N4 hay ra,特に,とくに,tokuni,"Đặc biệt là",Hán Việt: Đặc — Nhấn mạnh 1 đối tượng nổi bật
+762,Tủ JLPT N4 hay ra,もちろん,もちろん,mochiron,"Tất nhiên, dĩ nhiên",Đồng nghĩa thân mật hơn của 言うまでもなく
+763,Tủ JLPT N4 hay ra,ぜひ,ぜひ,zehi,"Nhất định, rất mong",Thường chốt câu với ～たい / ～てください / ～てほしい
+764,Tủ JLPT N4 hay ra,つい,つい,tsui,"Lỡ, vô tình",Hay đi với ～てしまった (lỡ làm ngoài ý muốn)
+765,Tủ JLPT N4 hay ra,比べる,くらべる,kuraberu,So sánh,"Hán Việt: Tỷ (Tha động từ: AとBを比べる)"
+766,Tủ JLPT N4 hay ra,心配,しんぱい,shinpai,Lo lắng,"Hán Việt: Tâm phối (心配する・心配をかける)"
+767,Tủ JLPT N4 hay ra,欠席,けっせき,kesseki,Vắng mặt,"Hán Việt: Khiếm tịch ↔ Trái nghĩa: 出席 (có mặt)"
+768,Tủ JLPT N4 hay ra,地震,じしん,jishin,Động đất,"Hán Việt: Địa chấn (地震が起きる・揺れる)"
+769,Tủ JLPT N4 hay ra,預ける,あずける,azukeru,Gửi (nhờ giữ hộ),"Hán Việt: Dự (Bạn gửi cho ngân hàng/người khác giữ: ～に預ける)"
+770,Tủ JLPT N4 hay ra,預かる,あずかる,azukaru,Giữ hộ (nhận giữ giúp),"Hán Việt: Dự (Mình nhận giữ giúp cho khách: ～を預かる)"
+771,Tủ JLPT N4 hay ra,誘う,さそう,sasou,"Rủ rê, mời đi cùng",Hán Việt: Dụ (映画に誘う = rủ đi xem phim)
+772,Tủ JLPT N4 hay ra,断る,ことわる,kotowaru,Từ chối,"Hán Việt: Đoạn (誘いを断る = từ chối lời rủ)"
+773,Tủ JLPT N4 hay ra,褒める,ほめる,homeru,Khen ngợi,"Hán Việt: Bao ↔ Trái nghĩa: 叱る (mắng)"
+774,Tủ JLPT N4 hay ra,叱る,しかる,shikaru,Quở mắng,"Hán Việt: Sất ↔ Trái nghĩa: 褒める (khen)"
+775,Tủ JLPT N4 hay ra,謝る,あやまる,ayamaru,Xin lỗi,"Hán Việt: Tạ (lỗi). Nhóm 1 (V-ru nhưng chia あやまります)"
+776,Tủ JLPT N4 hay ra,紹介,しょうかい,shoukai,Giới thiệu,"Hán Việt: Thiệu giới (友達を紹介する)"
+777,Tủ JLPT N4 hay ra,招待,しょうたい,shoutai,Mời (tiệc/sự kiện),"Hán Việt: Chiêu đãi (結婚式に招待する)"
+778,Tủ JLPT N4 hay ra,案内,あんない,annai,"Hướng dẫn, dẫn đường","Hán Việt: Án nội (駅まで案内する)"
+779,Tủ JLPT N4 hay ra,確認,かくにん,kakunin,Xác nhận,"Hán Việt: Xác nhận (メールを確認する)"
+780,Tủ JLPT N4 hay ra,アルバイト,アルバイト,arubaito,"Việc làm thêm (part-time)",Từ vay mượn rất hay xuất hiện trong câu hỏi hội thoại/đọc hiểu N4
 `;
 
 function parseCSVLine(line) {
@@ -799,15 +826,27 @@ const VOCAB_DATA = RAW_VOCAB_CSV
   })
   .filter(Boolean);
 
-// Bộ 118 từ Kanji N4 thông dụng & thường ra thi (tách riêng để ôn trọng tâm)
+// Bộ 145 từ JLPT N4 thông dụng & hay ra thi gần đây (tách riêng để ôn trọng tâm)
 const COMMON_VOCAB_IDS = [
   657,658,557,659,660,661,662,663,60,664,665,666,667,668,669,670,554,132,671,672,
   673,674,675,676,479,677,678,506,679,680,472,681,682,683,684,550,685,579,686,283,
   523,687,688,689,690,691,692,154,693,694,695,169,440,696,697,698,699,700,701,702,
   703,704,705,706,707,708,709,710,711,712,713,714,715,716,717,718,719,720,721,516,
   722,723,524,724,330,725,726,727,728,729,730,731,732,733,734,735,736,737,738,739,
-  740,58,741,742,743,744,745,428,580,746,651,747,748,749,750,751,752,753
+  740,58,741,742,743,744,745,428,580,746,651,747,748,749,750,751,752,753,
+  754,755,756,757,758,759,760,761,762,763,764,765,766,767,768,769,770,771,772,773,
+  774,775,776,777,778,779,780
+];
+
+// Danh sách từ vựng ưu tiên hay ra trong đề JLPT N4 gần đây (Phó từ, Động từ hay bẫy, Từ dùng trong câu)
+const HOT_VOCAB_IDS = [
+  228,283,306,428,432,516,523,524,528,545,550,557,579,580,583,651,
+  657,658,664,665,666,668,671,680,682,683,684,685,686,690,691,692,
+  693,696,699,700,722,731,732,746,751,753,
+  754,755,756,757,758,759,760,761,762,763,764,765,766,767,768,769,
+  770,771,772,773,774,775,776,777,778,779,780
 ];
 
 window.VOCAB_DATA = VOCAB_DATA;
 window.COMMON_VOCAB_IDS = COMMON_VOCAB_IDS;
+window.HOT_VOCAB_IDS = HOT_VOCAB_IDS;

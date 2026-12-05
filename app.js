@@ -10,6 +10,9 @@
   const GRAMMAR_PARTICLES = window.GRAMMAR_PARTICLES || {};
   const GRAMMAR_SCAN_TIPS = window.GRAMMAR_SCAN_TIPS || {};
   const HOT_GRAMMAR_IDS = new Set(window.HOT_GRAMMAR_IDS || []);
+  const HOT_VOCAB_IDS = new Set(window.HOT_VOCAB_IDS || []);
+  const VOCAB_SENTENCES = window.VOCAB_SENTENCES || {};
+  const VOCAB_CONTEXT_QUESTIONS = window.VOCAB_CONTEXT_QUESTIONS || [];
   const GRAMMAR_FAST_SCAN = window.GRAMMAR_FAST_SCAN_SECTIONS || null;
   const GRAMMAR_PRACTICE = window.GRAMMAR_PRACTICE_DATA || [];
   const JLPT_TRAPS = window.JLPT_TRAP_QUESTIONS || [];
@@ -41,6 +44,12 @@
   });
   GRAMMAR.forEach((g) => {
     if (g.exJp && g.exKana && !kanaByJp.has(g.exJp)) kanaByJp.set(g.exJp, g.exKana);
+  });
+  Object.values(VOCAB_SENTENCES).forEach((s) => {
+    if (s && s.jp && s.kana && !kanaByJp.has(s.jp)) kanaByJp.set(s.jp, s.kana);
+  });
+  VOCAB_CONTEXT_QUESTIONS.forEach((q) => {
+    if (q && q.speak && q.speakKana && !kanaByJp.has(q.speak)) kanaByJp.set(q.speak, q.speakKana);
   });
   const CORE_VOCAB = VOCAB.filter((v) => v.id <= 656);
   const COMMON_VOCAB = COMMON_IDS.map((id) => vocabById.get(id)).filter(Boolean);
@@ -685,6 +694,7 @@
       if (filter.pack !== 'all' && String(localPack) !== String(filter.pack)) return false;
       if (filter.topic !== 'all' && item.topic !== filter.topic) return false;
       const st = getStatus(item.id);
+      if (filter.status === 'hot' && !HOT_VOCAB_IDS.has(item.id)) return false;
       if (filter.status === 'unmastered' && st === 'mastered') return false;
       if (filter.status === 'new' && st !== 'new') return false;
       if (filter.status === 'learning' && st !== 'learning') return false;
@@ -1102,6 +1112,9 @@
 
     $('fcFrontId').textContent = `#${item.id} • Bài ${item.pack}`;
     $('fcBackId').textContent = `#${item.id} • Bài ${item.pack}`;
+    const isHot = HOT_VOCAB_IDS.has(item.id);
+    if ($('fcFrontHotBadge')) $('fcFrontHotBadge').classList.toggle('hidden', !isHot);
+    if ($('fcBackHotBadge')) $('fcBackHotBadge').classList.toggle('hidden', !isHot);
 
     if (!reverse) {
       $('fcFrontKana').textContent = (showKana && item.kana !== item.jp) ? item.kana : '';
@@ -1120,6 +1133,20 @@
     const noteText = [item.note ? `💡 ${item.note}` : '', verbHint].filter(Boolean).join('  •  ');
     $('fcBackNote').textContent = noteText;
     $('fcBackNote').classList.toggle('hidden', !noteText);
+
+    const ex = VOCAB_SENTENCES[item.id];
+    const exBox = $('fcExBox');
+    if (exBox) {
+      if (ex) {
+        exBox.classList.remove('hidden');
+        $('fcExJp').textContent = ex.jp;
+        $('fcExKana').textContent = ex.kana;
+        $('fcExVi').textContent = ex.vi;
+        if ($('fcExSpeakBtn')) $('fcExSpeakBtn').dataset.speak = ex.jp;
+      } else {
+        exBox.classList.add('hidden');
+      }
+    }
 
     const kList = extractKanjiList(item.jp);
     const kBox = $('fcKanjiBox');
@@ -1253,6 +1280,10 @@
   function updateQuizPoolInfo() {
     const infoEl = $('quizPoolInfo');
     if (!infoEl) return;
+    if (quiz.source === 'vocab_context') {
+      infoEl.textContent = `Bộ ${VOCAB_CONTEXT_QUESTIONS.length} câu luyện Từ vựng trong câu JLPT N4 (Mondai 3 điền từ, Mondai 4 đồng nghĩa, Mondai 5 dùng đúng từ)`;
+      return;
+    }
     if (quiz.source === 'jlpt_traps') {
       infoEl.textContent = `Bộ ${JLPT_TRAPS.length} câu bẫy thi thật JLPT N4 (Trường âm, Biến âm っ, Tự/Tha động từ, Cặp ngữ pháp)`;
       return;
@@ -1288,6 +1319,37 @@
   }
 
   function startQuiz(overridePool = null) {
+    if (!overridePool && quiz.source === 'vocab_context') {
+      const ctxPool = shuffle(VOCAB_CONTEXT_QUESTIONS);
+      const limit = quiz.count === 'all' ? ctxPool.length : Math.min(parseInt(quiz.count, 10), ctxPool.length);
+      quiz.questions = ctxPool.slice(0, limit).map((c, i) => ({
+        isContext: true,
+        ctx: c,
+        item: { id: 95000 + i, jp: c.speak, kana: c.answer, meaning: c.prompt, topic: c.tag },
+        qType: 'vocab_context',
+        choices: shuffle([c.answer, ...c.distractors])
+      }));
+      quiz.index = 0;
+      quiz.score = 0;
+      quiz.combo = 0;
+      quiz.maxCombo = 0;
+      quiz.lives = 3;
+      quiz.answered = false;
+      quiz.wrongItems = [];
+      quiz.startTime = Date.now();
+      $('quizSetup').classList.add('hidden');
+      $('quizResult').classList.add('hidden');
+      $('quizPlay').classList.remove('hidden');
+      $('quizLivesWrap').classList.toggle('hidden', quiz.mode !== 'challenge');
+      stopQuizTimer();
+      quiz.timerId = setInterval(() => {
+        const sec = Math.floor((Date.now() - quiz.startTime) / 1000);
+        $('quizTimerText').textContent = formatTime(sec);
+      }, 500);
+      renderQuizQuestion();
+      return;
+    }
+
     if (!overridePool && quiz.source === 'jlpt_traps') {
       const traps = shuffle(JLPT_TRAPS);
       const limit = quiz.count === 'all' ? traps.length : Math.min(parseInt(quiz.count, 10), traps.length);
@@ -1394,6 +1456,22 @@
     $('quizLivesText').textContent = '❤️'.repeat(Math.max(0, quiz.lives)) + '🖤'.repeat(Math.max(0, 3 - quiz.lives));
     $('quizProgressBar').style.width = `${(quiz.index / quiz.questions.length) * 100}%`;
 
+    if (q.isContext) {
+      $('quizQTypeBadge').textContent = '📝 Từ trong câu JLPT';
+      $('quizQTopicBadge').textContent = q.ctx.tag;
+      $('quizPromptSub').textContent = q.ctx.sub || 'Chọn đáp án đúng nhất theo ngữ cảnh câu:';
+      $('quizPromptMain').textContent = q.ctx.prompt;
+      $('quizSpeakBtn').classList.add('hidden');
+      $('quizOptions').innerHTML = q.choices.map((ansStr, idx) => `
+        <button class="quiz-opt jp" data-choice-val="${escapeHtml(ansStr)}">
+          <span class="opt-key">${idx + 1}</span>
+          <span>${escapeHtml(ansStr)}</span>
+        </button>
+      `).join('');
+      $('quizFeedback').classList.add('hidden');
+      return;
+    }
+
     if (q.isTrap) {
       $('quizQTypeBadge').textContent = '⚡ Bẫy JLPT N4';
       $('quizQTopicBadge').textContent = q.trap.tag;
@@ -1460,6 +1538,44 @@
     quiz.answered = true;
 
     const q = quiz.questions[quiz.index];
+    if (q.isContext) {
+      const isCorrect = choiceVal === q.ctx.answer;
+      state.quizTotal++;
+      if (isCorrect) {
+        state.quizCorrect++;
+        quiz.combo++;
+        if (quiz.combo > quiz.maxCombo) quiz.maxCombo = quiz.combo;
+        quiz.score += 10 + Math.min(quiz.combo * 2, 20);
+        state.streak++;
+        addXP(12);
+        sfxCorrect();
+      } else {
+        quiz.combo = 0;
+        state.streak = 0;
+        quiz.wrongItems.push(q.item);
+        if (quiz.mode === 'challenge') quiz.lives--;
+        saveState();
+        renderHeaderStats();
+        sfxWrong();
+      }
+      document.querySelectorAll('#quizOptions .quiz-opt').forEach((btn) => {
+        btn.disabled = true;
+        if (btn.dataset.choiceVal === q.ctx.answer) btn.classList.add('correct');
+        else if (btn.dataset.choiceVal === choiceVal && !isCorrect) btn.classList.add('wrong');
+      });
+      $('quizScoreText').textContent = quiz.score;
+      $('quizComboText').textContent = `🔥 ${quiz.combo}`;
+      $('quizLivesText').textContent = '❤️'.repeat(Math.max(0, quiz.lives)) + '🖤'.repeat(Math.max(0, 3 - quiz.lives));
+      const fb = $('quizFeedback');
+      fb.classList.remove('hidden', 'is-wrong');
+      if (!isCorrect) fb.classList.add('is-wrong');
+      $('fbTitle').textContent = isCorrect ? '✅ Chính xác chuẩn JLPT!' : `❌ Đáp án đúng: ${q.ctx.answer}`;
+      $('fbDetail').innerHTML = `<div class="jp" style="font-weight:700; margin-bottom:3px;">${escapeHtml(q.ctx.speak)}</div><div class="muted" style="margin-bottom:4px;">${escapeHtml(q.ctx.vi)}</div>💡 <strong>Mẹo nhớ:</strong> ${escapeHtml(q.ctx.tip)}`;
+      $('fbKanji').classList.add('hidden');
+      speakJP(q.ctx.speak, false);
+      return;
+    }
+
     if (q.isTrap) {
       const isCorrect = choiceVal === q.trap.answer;
       state.quizTotal++;
@@ -2810,9 +2926,12 @@
     const filtered = getActiveVocab().filter((v) => {
       if (topic !== 'all' && v.topic !== topic) return false;
       const st = getStatus(v.id);
-      if (statusF !== 'all' && st !== statusF) return false;
+      if (statusF === 'hot' && !HOT_VOCAB_IDS.has(v.id)) return false;
+      else if (statusF !== 'all' && statusF !== 'hot' && st !== statusF) return false;
       if (q) {
-        const hay = `${v.id} ${v.jp} ${v.kana} ${v.romaji} ${v.meaning} ${v.note} ${v.topic}`.toLowerCase();
+        const ex = VOCAB_SENTENCES[v.id];
+        const exText = ex ? `${ex.jp} ${ex.kana} ${ex.vi}` : '';
+        const hay = `${v.id} ${v.jp} ${v.kana} ${v.romaji} ${v.meaning} ${v.note} ${v.topic} ${exText}`.toLowerCase();
         if (!hay.includes(q)) return false;
       }
       return true;
@@ -2834,6 +2953,17 @@
     const statusLabel = { new: 'Chưa học', learning: 'Đang ôn', mastered: 'Đã thuộc ✅' };
     $('vocabTableBody').innerHTML = pageItems.map((v) => {
       const st = getStatus(v.id);
+      const isHot = HOT_VOCAB_IDS.has(v.id);
+      const ex = VOCAB_SENTENCES[v.id];
+      const exHtml = ex ? `
+        <div class="list-ex-box">
+          <div class="list-ex-row">
+            <button type="button" class="mini-speak" data-speak="${escapeHtml(ex.jp)}" title="Nghe câu ví dụ">🔊</button>
+            <span class="list-ex-jp jp">${escapeHtml(ex.jp)}</span>
+          </div>
+          <div class="list-ex-vi">${escapeHtml(ex.vi)}</div>
+        </div>
+      ` : '';
       return `
         <tr>
           <td class="muted">${v.id}</td>
@@ -2841,6 +2971,7 @@
             <div class="vocab-jp-cell">
               <button class="mini-speak" data-speak="${escapeHtml(v.jp)}" title="Nghe phát âm">🔊</button>
               <span>${escapeHtml(v.jp)}</span>
+              ${isHot ? '<span class="vocab-hot-badge">🔥 Tủ JLPT</span>' : ''}
             </div>
           </td>
           <td>
@@ -2848,7 +2979,7 @@
             <small class="muted">${escapeHtml(v.romaji)}</small>
           </td>
           <td><strong>${escapeHtml(v.meaning)}</strong></td>
-          <td class="muted">${escapeHtml(v.note)}</td>
+          <td class="muted">${escapeHtml(v.note)}${exHtml}</td>
           <td><span class="badge">${escapeHtml(v.topic)}</span></td>
           <td>
             <button class="status-cycle-btn ${st}" data-cycle-id="${v.id}" title="Nhấn để đổi trạng thái">
@@ -2876,10 +3007,10 @@
       if (!btn) return;
       setActiveDeck(btn.dataset.deck);
       const label = btn.dataset.deck === 'common'
-        ? '⭐ Bộ Thông dụng N4 (118 từ)'
+        ? '⭐ Bộ Thông dụng N4 (145 từ)'
         : btn.dataset.deck === 'core'
           ? '📘 Bộ gốc N4 (656 từ)'
-          : '📚 Tất cả (753 từ)';
+          : '📚 Tất cả (780 từ)';
       showToast(`Đã chuyển sang ${label}`);
     });
 
@@ -2903,6 +3034,34 @@
       switchTab('quiz');
       startQuiz();
     });
+    if ($('btnPracticeVocabContextFromModal')) {
+      $('btnPracticeVocabContextFromModal').addEventListener('click', () => {
+        closeJlptModal();
+        quiz.source = 'vocab_context';
+        $('quizSourceGroup').querySelectorAll('.pill-opt').forEach((b) => {
+          b.classList.toggle('active', b.dataset.val === 'vocab_context');
+        });
+        switchTab('quiz');
+        startQuiz();
+      });
+    }
+    if ($('btnQuickVocabContext')) {
+      $('btnQuickVocabContext').addEventListener('click', () => {
+        quiz.source = 'vocab_context';
+        $('quizSourceGroup').querySelectorAll('.pill-opt').forEach((b) => {
+          b.classList.toggle('active', b.dataset.val === 'vocab_context');
+        });
+        switchTab('quiz');
+        startQuiz();
+      });
+    }
+    if ($('fcExSpeakBtn')) {
+      $('fcExSpeakBtn').addEventListener('click', (e) => {
+        e.stopPropagation();
+        const jp = $('fcExSpeakBtn').dataset.speak;
+        if (jp) speakJP(jp, $('fcSlowSpeak') ? $('fcSlowSpeak').checked : false);
+      });
+    }
     $('btnOpenGramScanFromModal').addEventListener('click', () => {
       closeJlptModal();
       gramState.mode = 'scan';

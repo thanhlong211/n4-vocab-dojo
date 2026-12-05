@@ -6,12 +6,12 @@
   <meta name="theme-color" content="#101424" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="referrer" content="no-referrer" />
-  <meta name="description" content="N4 Vocab Dojo — Web game học 753 từ vựng tiếng Nhật N4, 558 chữ Kanji phân tích theo bộ thủ & mẹo chuyển vần Hán Việt, 85 cấu trúc ngữ pháp kèm mẹo lướt nhanh 3s và 32 câu luyện bẫy JLPT N4." />
+  <meta name="description" content="N4 Vocab Dojo — Web game học 780 từ vựng tiếng Nhật N4, 573 chữ Kanji phân tích theo bộ thủ & mẹo chuyển vần Hán Việt, 85 cấu trúc ngữ pháp kèm mẹo lướt nhanh 3s, 30 câu từ vựng theo ngữ cảnh và 32 câu luyện bẫy JLPT N4." />
   <meta property="og:title" content="N4 Vocab Dojo — Web Game Học Tiếng Nhật JLPT N4" />
   <meta property="og:description" content="Flashcard 3D theo chặng, Trắc nghiệm, Ghép thẻ, Bộ thủ Kanji & 85 Cấu trúc Ngữ pháp N4 kèm mẹo lướt đề 3s." />
   <meta property="og:type" content="website" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23ff5c8a'/%3E%3Cstop offset='100%25' stop-color='%2338bdf8'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='white' font-size='34' font-weight='800' font-family='sans-serif'%3E%E9%81%93%3C/text%3E%3C/svg%3E" />
-  <title>N4 Dojo — Học 753 Từ Vựng Tiếng Nhật N4</title>
+  <title>N4 Dojo — Học 780 Từ Vựng Tiếng Nhật N4</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Noto+Sans+JP:wght@400;500;700;800&display=swap" rel="stylesheet" />
@@ -29,7 +29,7 @@
         <div class="brand-logo">道</div>
         <div>
           <h1>N4 Vocab Dojo</h1>
-          <p class="brand-sub">Chinh phục 753 từ vựng tiếng Nhật N4</p>
+          <p class="brand-sub">Chinh phục 780 từ vựng tiếng Nhật N4</p>
         </div>
       </div>
 
@@ -67,9 +67,9 @@
     <section id="deckSwitcher" class="deck-switcher">
       <span class="deck-label">Bộ từ đang học:</span>
       <div class="deck-pills" id="deckPills">
-        <button class="deck-pill active" data-deck="common">⭐ Bộ Thông dụng N4 (118 từ)</button>
+        <button class="deck-pill active" data-deck="common">⭐ Bộ Thông dụng N4 (145 từ)</button>
         <button class="deck-pill" data-deck="core">📘 Bộ gốc N4 (656 từ)</button>
-        <button class="deck-pill" data-deck="all">📚 Tất cả (753 từ)</button>
+        <button class="deck-pill" data-deck="all">📚 Tất cả (780 từ)</button>
       </div>
     </section>
 
@@ -87,6 +87,7 @@
         <label for="filterStatus">Trạng thái</label>
         <select id="filterStatus">
           <option value="all">Tất cả từ</option>
+          <option value="hot">🔥 Tủ hay ra thi JLPT</option>
           <option value="unmastered">Chưa thuộc (Chưa học + Đang ôn)</option>
           <option value="new">Chưa học</option>
           <option value="learning">Đang ôn / Hay sai</option>
@@ -178,6 +179,13 @@
                 <small>Ghép 6 cặp Nhật – Việt trong tích tắc</small>
               </div>
             </button>
+            <button id="btnQuickVocabContext" class="action-btn primary">
+              <span class="action-ico">📝</span>
+              <div>
+                <strong>Luyện Từ vựng trong câu JLPT (30 câu)</strong>
+                <small>Phó từ &amp; cặp từ hay ra Mondai 3–5 gần đây</small>
+              </div>
+            </button>
           </div>
         </div>
 
@@ -249,7 +257,10 @@
               <!-- FRONT -->
               <div class="fc-face fc-front">
                 <div class="fc-card-top">
-                  <span class="fc-id" id="fcFrontId">#1</span>
+                  <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                    <span class="fc-id" id="fcFrontId">#1</span>
+                    <span class="vocab-hot-badge hidden" id="fcFrontHotBadge">🔥 Tủ JLPT</span>
+                  </div>
                   <button class="btn-speak" id="fcSpeakFront" title="Nghe phát âm tiếng Nhật (Phím S)">🔊 Nghe</button>
                 </div>
                 <div class="fc-body">
@@ -263,7 +274,10 @@
               <!-- BACK -->
               <div class="fc-face fc-back">
                 <div class="fc-card-top">
-                  <span class="fc-id" id="fcBackId">#1</span>
+                  <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                    <span class="fc-id" id="fcBackId">#1</span>
+                    <span class="vocab-hot-badge hidden" id="fcBackHotBadge">🔥 Tủ JLPT</span>
+                  </div>
                   <button class="btn-speak" id="fcSpeakBack" title="Nghe phát âm tiếng Nhật (Phím S)">🔊 Nghe</button>
                 </div>
                 <div class="fc-body">
@@ -271,6 +285,15 @@
                   <div class="fc-back-kana" id="fcBackKana">だめ • dame</div>
                   <div class="fc-meaning" id="fcBackMeaning">Không được; không ổn</div>
                   <div class="fc-note" id="fcBackNote">💡 だめです = không được</div>
+                  <div class="fc-ex-box hidden" id="fcExBox">
+                    <div class="fc-ex-head">
+                      <span>📖 Ví dụ trong câu JLPT</span>
+                      <button type="button" class="btn-speak btn-speak-xs" id="fcExSpeakBtn" title="Nghe cả câu ví dụ">🔊 Nghe câu</button>
+                    </div>
+                    <div class="fc-ex-jp jp" id="fcExJp"></div>
+                    <div class="fc-ex-kana jp" id="fcExKana"></div>
+                    <div class="fc-ex-vi" id="fcExVi"></div>
+                  </div>
                   <div class="fc-kanji-box hidden" id="fcKanjiBox"></div>
                 </div>
                 <div class="fc-hint">Đánh giá mức độ nhớ bên dưới để tiếp tục</div>
@@ -326,6 +349,7 @@
               <div class="radio-pills" id="quizSourceGroup">
                 <button class="pill-opt active" data-val="completed_stages">✅ Chặng Flashcard đã hoàn thành</button>
                 <button class="pill-opt" data-val="filter">🎛️ Theo bộ lọc phía trên</button>
+                <button class="pill-opt" data-val="vocab_context">📝 Từ trong câu JLPT (30 câu)</button>
                 <button class="pill-opt" data-val="jlpt_traps">⚡ Bẫy thi thật JLPT N4 (32 câu)</button>
               </div>
               <div id="quizStagesPicker" class="quiz-stages-picker">
@@ -499,7 +523,7 @@
         <div class="card rad-topbar">
           <div>
             <h2>🈳 Học Hán tự N4 qua Bộ thủ</h2>
-            <p class="muted">Phân tích toàn bộ 558 chữ Kanji trong 753 từ N4 theo bộ thủ gốc để nhìn chữ đoán nghĩa cực nhanh.</p>
+            <p class="muted">Phân tích toàn bộ 573 chữ Kanji trong 780 từ N4 theo bộ thủ gốc để nhìn chữ đoán nghĩa cực nhanh.</p>
           </div>
           <div class="radio-pills" id="radModeGroup">
             <button class="pill-opt active" data-val="explore">📚 Khám phá Bộ thủ</button>
@@ -864,6 +888,7 @@
           <select id="listTopicFilter"></select>
           <select id="listStatusFilter">
             <option value="all">Tất cả trạng thái</option>
+            <option value="hot">🔥 Tủ hay ra thi JLPT</option>
             <option value="new">Chưa học</option>
             <option value="learning">Đang ôn</option>
             <option value="mastered">Đã thuộc</option>
@@ -986,6 +1011,7 @@
       </div>
       <div class="modal-footer">
         <button id="btnOpenGramScanFromModal" class="btn-secondary">📐 Bảng lướt nhanh 85 cấu trúc N4</button>
+        <button id="btnPracticeVocabContextFromModal" class="btn-secondary">📝 30 câu Từ trong câu</button>
         <button id="btnPracticeTrapsFromModal" class="btn-primary">⚡ Luyện ngay 32 câu bẫy JLPT N4</button>
         <button id="btnCloseJlptModal2" class="btn-ghost">Đóng</button>
       </div>
@@ -997,6 +1023,7 @@
 
   <script src="analytics.js"></script>
   <script src="data/vocab.js"></script>
+  <script src="data/vocab_practice.js"></script>
   <script src="data/kanji.js"></script>
   <script src="data/kanji_readings.js"></script>
   <script src="data/grammar.js"></script>

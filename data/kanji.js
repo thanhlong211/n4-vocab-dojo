@@ -628,7 +628,22 @@ const KANJI_DATA = {
   '借': ['TÁ', 'đi mượn', '亻', '亻 (người) + 昔 (xưa) → mượn tạm dùng rồi trả'],
   '貸': ['THẢI', 'cho mượn, cho vay', '貝', '代 (thay) + 貝 (tiền bạc) → cho mượn tiền/đồ'],
   '丁': ['ĐINH', 'cẩn thận, khu phố', '一', 'Hình chiếc đinh đóng ngay ngắn chuẩn xác'],
-  '寧': ['NINH', 'lịch sự, yên ổn', '宀', '宀 (nhà) + 心 (tâm) + 皿 + 丁 → lòng chu đáo cẩn thận']
+  '寧': ['NINH', 'lịch sự, yên ổn', '宀', '宀 (nhà) + 心 (tâm) + 皿 + 丁 → lòng chu đáo cẩn thận'],
+  '比': ['TỶ', 'so sánh', '比', 'Hai người đứng cạnh nhau để so sánh (比べる)'],
+  '欠': ['KHIẾM', 'thiếu, vắng mặt', '欠', 'Người há miệng ngáp → thiếu hụt, vắng (欠席)'],
+  '地': ['ĐỊA', 'đất, mặt đất', '土', '土 (đất) + 也 → mặt đất, địa bàn (地震)'],
+  '震': ['CHẤN', 'rung chuyển, động đất', '雨', '雨 (mưa/trời) + 辰 → sấm rung chuyển đất trời (地震)'],
+  '預': ['DỰ', 'gửi, giữ hộ', '頁', '予 (trước) + 頁 (đầu) → giao/nhận giữ hộ trước (預ける・預かる)'],
+  '誘': ['DỤ', 'rủ rê, mời gọi', '言', '言 (lời nói) + 秀 (tốt đẹp) → dùng lời hay để rủ (誘う)'],
+  '断': ['ĐOẠN', 'từ chối, cắt đứt', '斤', 'Cầm rìu 斤 chặt đứt → dứt khoát từ chối (断る)'],
+  '褒': ['BAO', 'khen ngợi', '衣', '保 ở trong 衣 (áo) → lời khen trân trọng (褒める)'],
+  '叱': ['SẤT', 'quở mắng', '口', '口 (miệng) + 七 → lớn tiếng răn dạy, mắng (叱る)'],
+  '紹': ['THIỆU', 'giới thiệu, nối tiếp', '糸', '糸 (sợi tơ) + 召 (triệu) → nối kết giới thiệu (紹介)'],
+  '介': ['GIỚI', 'ở giữa, làm cầu nối', '人', 'Hình người 人 đứng giữa làm trung gian kết nối (紹介)'],
+  '招': ['CHIÊU', 'mời gọi, vẫy tay', '手', '扌 (tay) + 召 (gọi) → vẫy tay mời khách đến (招待)'],
+  '案': ['ÁN', 'chỉ dẫn, phương án', '木', '安 (yên) + 木 (bàn gỗ) → ngồi bàn lập phương án/hướng dẫn (案内)'],
+  '内': ['NỘI', 'bên trong', '入', '冂 (khung nhà) + 人 (người đi vào) → bên trong (案内)'],
+  '認': ['NHẬN', 'xác nhận, công nhận', '言', '言 (lời nói) + 忍 (nhẫn) → xem kỹ rồi xác nhận (確認)']
 };
 
 // Quy tắc chuyển vần Hán Việt -> Âm On'yomi tiếng Nhật (giúp nhìn Hán Việt đoán âm Nhật cực nhanh)
