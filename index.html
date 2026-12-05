@@ -687,6 +687,7 @@
           <div class="radio-pills" id="gramModeGroup">
             <button class="pill-opt active" data-val="list">📚 85 Cấu trúc</button>
             <button class="pill-opt" data-val="scan">⚡ Mẹo lướt nhanh 3s</button>
+            <button class="pill-opt" data-val="practice">📝 Bài tập JLPT (36 câu)</button>
             <button class="pill-opt" data-val="flashcard">🃏 Flashcard</button>
             <button class="pill-opt" data-val="quiz">🎯 Trắc nghiệm</button>
           </div>
@@ -708,6 +709,64 @@
 
         <!-- GRAMMAR FAST SCAN CHEAT-MATRIX -->
         <div id="gramScanPanel" class="gram-scan-panel hidden"></div>
+
+        <!-- GRAMMAR JLPT DRILL (MONDAI 1 + MONDAI 2 STAR ORDERING) -->
+        <div id="gramPracticePanel" class="card rad-game-card hidden">
+          <div class="fc-toolbar" style="padding:0 0 12px; margin-bottom:12px; border-bottom:1px solid var(--border); background:none; box-shadow:none; border-radius:0;">
+            <select id="gpTypeFilter">
+              <option value="all">🎲 Tất cả 36 bài tập (Mondai 1 + ★)</option>
+              <option value="mondai1">⚡ Chỉ Mondai 1: Lướt dấu hiệu & cặp bẫy (20 câu)</option>
+              <option value="star">★ Chỉ Mondai 2: Sắp xếp câu Dấu sao (16 câu)</option>
+            </select>
+            <button id="gpRestartBtn" class="btn-ghost btn-sm">🔁 Làm đề mới</button>
+          </div>
+
+          <div class="rad-game-hud">
+            <span>Câu: <strong id="gpProgress">1 / 36</strong></span>
+            <span>Điểm: <strong id="gpScore">0</strong></span>
+            <span>Combo: <strong id="gpCombo">🔥 0</strong></span>
+            <span id="gpTagBadge" class="badge soft">Mondai 1</span>
+          </div>
+
+          <div id="gpPlayWrap">
+            <div class="quiz-prompt-wrap" style="padding-bottom:14px;">
+              <div id="gpSub" class="quiz-prompt-sub">Chọn đáp án đúng theo dấu hiệu lướt 3 giây:</div>
+              <div id="gpPromptMain" class="gram-q-sentence jp"></div>
+              <div id="gpVi" class="muted"></div>
+            </div>
+
+            <!-- Mondai 1 options -->
+            <div id="gpM1Options" class="quiz-options"></div>
+
+            <!-- Mondai 2 ★ builder -->
+            <div id="gpStarWrap" class="hidden">
+              <div id="gpStarSentenceBox" class="star-sentence-box jp"></div>
+              <div id="gpStarBank" class="star-bank"></div>
+              <div class="star-actions">
+                <button type="button" id="gpStarResetBtn" class="btn-ghost btn-sm">↺ Xếp lại</button>
+                <button type="button" id="gpStarCheckBtn" class="btn-primary" disabled>✅ Kiểm tra câu ★</button>
+              </div>
+            </div>
+
+            <div id="gpFb" class="quiz-feedback hidden">
+              <div class="fb-left">
+                <strong id="gpFbTitle"></strong>
+                <div id="gpFbDetail" class="fb-detail"></div>
+              </div>
+              <button id="gpNextBtn" class="btn-primary">Câu tiếp →</button>
+            </div>
+          </div>
+
+          <div id="gpDoneBox" class="hidden" style="text-align:center; padding:18px 0;">
+            <div class="done-emoji">🏆</div>
+            <h3 id="gpDoneTitle">Hoàn thành Bài tập Thực chiến JLPT N4!</h3>
+            <p id="gpDoneSummary" class="muted" style="margin:8px 0 16px;"></p>
+            <div class="done-actions">
+              <button id="gpRetryWrongBtn" class="btn-warn hidden">🔁 Làm lại các câu sai</button>
+              <button id="gpNewRoundBtn" class="btn-primary">📝 Làm bộ mới</button>
+            </div>
+          </div>
+        </div>
 
         <!-- GRAMMAR FLASHCARD -->
         <div id="gramFcPanel" class="fc-stage hidden">

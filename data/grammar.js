@@ -1840,9 +1840,409 @@ const GRAMMAR_FAST_SCAN_SECTIONS = {
   ]
 };
 
+// 36 Bài tập thực hành chuyên sâu JLPT N4 (20 câu Mondai 1 lướt dấu hiệu + 16 câu Mondai 2 sắp xếp ★)
+const GRAMMAR_PRACTICE_DATA = [
+  // --- MONDAI 1: Luyện lướt dấu hiệu & Cặp dễ nhầm (20 câu mới hoàn toàn) ---
+  {
+    id: 1,
+    kind: 'mondai1',
+    tag: 'Cặp ように vs ために',
+    sentence: 'みんなによく（　　　）ように、黒板に大きく書きました。',
+    vi: 'Tôi đã viết thật to lên bảng để mọi người có thể nhìn thấy rõ.',
+    answer: '見える',
+    distractors: ['見る', '見て', '見よう'],
+    tip: 'Trước ように là động từ KHÔNG ý chí / khả năng (見える, 聞こえる, 分かる) — loại 見る (có ý chí).'
+  },
+  {
+    id: 2,
+    kind: 'mondai1',
+    tag: 'Cặp ように vs ために',
+    sentence: '留学の（　　　）、毎日アルバイトをしてお金を貯めています。',
+    vi: 'Vì mục tiêu du học, mỗi ngày tôi đều làm thêm để tiết kiệm tiền.',
+    answer: 'ために',
+    distractors: ['ように', 'のに', 'せいで'],
+    tip: 'Thấy Danh từ + の ở trước chỗ trống ➔ Chốt ngay ために (ように KHÔNG bao giờ đi sau Nの để chỉ mục đích).'
+  },
+  {
+    id: 3,
+    kind: 'mondai1',
+    tag: 'Cặp ないで vs なくて',
+    sentence: '急いでいたので、朝ご飯を食べ（　　　）家を出ました。',
+    vi: 'Vì vội nên tôi đã không ăn sáng mà ra khỏi nhà luôn.',
+    answer: 'ないで',
+    distractors: ['なくて', 'なくで', 'ないて'],
+    tip: 'Hành động A không làm mà đi làm hành động chủ ý B (ra khỏi nhà) ➔ Chọn Vないで (không phải nguyên nhân cảm xúc).'
+  },
+  {
+    id: 4,
+    kind: 'mondai1',
+    tag: 'Cặp ないで vs なくて',
+    sentence: 'バスがなかなか来（　　　）、授業に遅れてしまいました。',
+    vi: 'Vì xe buýt mãi chẳng tới nên tôi đã bị trễ tiết học.',
+    answer: 'なくて',
+    distractors: ['ないで', 'ないのに', 'ないから'],
+    tip: 'Vế sau là kết quả rắc rối ngoài ý muốn (lỡ trễ học) ➔ Chọn Vなくて chỉ NGUYÊN NHÂN.'
+  },
+  {
+    id: 5,
+    kind: 'mondai1',
+    tag: 'Cặp までに vs まで',
+    sentence: 'この資料は明日の午後3時（　　　）必ず提出してください。',
+    vi: 'Tài liệu này nhất định phải nộp trước 3 giờ chiều ngày mai nhé.',
+    answer: 'までに',
+    distractors: ['まで', 'の間', 'にまで'],
+    tip: 'Động từ 提出する (nộp) là hành động hoàn thành tại 1 thời điểm trước hạn chót ➔ Chọn までに.'
+  },
+  {
+    id: 6,
+    kind: 'mondai1',
+    tag: 'Cặp までに vs まで',
+    sentence: '図書館は夜8時（　　　）開いていますから、ゆっくり勉強できます。',
+    vi: 'Thư viện mở cửa liên tục đến 8 giờ tối nên bạn có thể học thong thả.',
+    answer: 'まで',
+    distractors: ['までに', '間に', 'ほど'],
+    tip: '開いている (mở cửa liên tục) là trạng thái kéo dài suốt khoảng thời gian ➔ Chọn まで.'
+  },
+  {
+    id: 7,
+    kind: 'mondai1',
+    tag: 'Cặp 間に vs 間',
+    sentence: '私がトイレに行っている（　　　）、誰かが私のカバンを持っていったようです。',
+    vi: 'Trong lúc tôi đang đi vệ sinh, hình như có ai đó đã lấy mất cặp của tôi.',
+    answer: '間に',
+    distractors: ['間', 'うちにまで', 'までに'],
+    tip: 'Hành động "lấy cặp" xảy ra gọn tại 1 khoảnh khắc trong khi đang đi vệ sinh ➔ Chọn 間に.'
+  },
+  {
+    id: 8,
+    kind: 'mondai1',
+    tag: 'Cặp てある vs ている',
+    sentence: 'テーブルの上に、冷たいお茶がもう（　　　）ありますよ。',
+    vi: 'Trên bàn có rót sẵn trà lạnh rồi đấy.',
+    answer: '入れて',
+    distractors: ['入って', '入れる', '入った'],
+    tip: 'Đồ vật + が + ___ + あります ➔ Phải dùng Tha động từ chia て (入れてあります: đã rót sẵn).'
+  },
+  {
+    id: 9,
+    kind: 'mondai1',
+    tag: 'Bẫy ほうがいい',
+    sentence: '喉が痛いなら、今日はあまり無理をして（　　　）ほうがいいですよ。',
+    vi: 'Nếu bị đau họng thì hôm nay bạn không nên cố quá sức đâu.',
+    answer: '話さない',
+    distractors: ['話さなかった', '話した', '話す'],
+    tip: 'Lời khuyên ĐỪNG làm dùng Vない + ほうがいい (chỉ khuyên NÊN làm mới dùng Vた!).'
+  },
+  {
+    id: 10,
+    kind: 'mondai1',
+    tag: 'Bẫy しか～ない',
+    sentence: '冷蔵庫の中に卵が2個（　　　）残っていません。',
+    vi: 'Trong tủ lạnh chỉ còn lại đúng 2 quả trứng thôi.',
+    answer: 'しか',
+    distractors: ['だけ', 'ばかり', 'ほど'],
+    tip: 'Cuối câu là phủ định 残っていません + nghĩa "chỉ" ➔ Khoanh ngay しか.'
+  },
+  {
+    id: 11,
+    kind: 'mondai1',
+    tag: 'Bẫy そうだ (Trông vs Nghe)',
+    sentence: '天気予報によると、週末は台風が（　　　）そうです。',
+    vi: 'Theo dự báo thời tiết, nghe nói cuối tuần bão sẽ đến.',
+    answer: '来る',
+    distractors: ['来', '来て', '来よう'],
+    tip: 'Thấy ～によると ở đầu câu ➔ là "nghe nói", dùng Thể thông thường (来るそうだ), không bỏ ます!'
+  },
+  {
+    id: 12,
+    kind: 'mondai1',
+    tag: 'Bẫy そうだ (Trông vs Nghe)',
+    sentence: 'その荷物、重くて一人で持つのは大変（　　　）ですね。手伝いましょうか。',
+    vi: 'Hành lý đó nặng quá, mang một mình trông vất vả quá nhỉ. Để tôi giúp nhé?',
+    answer: 'そう',
+    distractors: ['よう', 'らしい', 'はず'],
+    tip: 'Nhìn trực tiếp thấy hành lý nặng: Tính từ な (大変) bỏ な + そうだ (trông có vẻ).'
+  },
+  {
+    id: 13,
+    kind: 'mondai1',
+    tag: 'Bẫy ので vs のに',
+    sentence: '明日は日曜日（　　　）、朝から会社へ行かなければなりません。',
+    vi: 'Ngày mai là Chủ nhật thế mà tôi vẫn phải đi làm từ sáng.',
+    answer: 'なのに',
+    distractors: ['なので', 'だのに', 'ののに'],
+    tip: 'Vế sau trái ngược kỳ vọng (Chủ nhật mà vẫn phải đi làm) + trước là Danh từ ➔ Phải thêm な thành なのに!'
+  },
+  {
+    id: 14,
+    kind: 'mondai1',
+    tag: 'Bẫy おかげで vs せいで',
+    sentence: '地図アプリを使った（　　　）、道に迷わないで着けました。',
+    vi: 'Nhờ dùng ứng dụng bản đồ mà tôi đã đến nơi không bị lạc đường.',
+    answer: 'おかげで',
+    distractors: ['せいで', 'のに', 'ほど'],
+    tip: 'Kết quả TỐT ĐẸP (đến nơi không lạc) ➔ Chọn おかげで.'
+  },
+  {
+    id: 15,
+    kind: 'mondai1',
+    tag: 'Bẫy Từ để hỏi + か',
+    sentence: '新しい駅がいつ（　　　）、ニュースで調べました。',
+    vi: 'Tôi đã tra tin tức xem khi nào nhà ga mới được xây xong.',
+    answer: 'できるか',
+    distractors: ['できるかどうか', 'できますか', 'できるだか'],
+    tip: 'Đã có từ để hỏi いつ trong câu ➔ Chỉ dùng Thể thông thường + か (CẤM chọn かどうか!).'
+  },
+  {
+    id: 16,
+    kind: 'mondai1',
+    tag: 'Ngôi thứ 3: ～がる / ほしい',
+    sentence: '妹は誕生日に新しいパソコンを（　　　）います。',
+    vi: 'Em gái tôi đang rất muốn có một chiếc máy tính mới vào ngày sinh nhật.',
+    answer: '欲しがって',
+    distractors: ['欲しくて', '欲しいで', '欲しくなって'],
+    tip: 'Chủ ngữ là ngôi thứ 3 (妹は) muốn có đồ vật ➔ Đổi 欲しい thành 欲しがっています!'
+  },
+  {
+    id: 17,
+    kind: 'mondai1',
+    tag: 'Tôn kính vs Khiêm nhường',
+    sentence: '田中先生、もう昨日のメールを（　　　）か。',
+    vi: 'Thầy Tanaka ơi, thầy đã xem email hôm qua chưa ạ?',
+    answer: 'ご覧になりました',
+    distractors: ['拝見しました', 'お見になりました', '見られました'],
+    tip: 'Hỏi hành động xem của thầy (先生) ➔ Dùng Tôn kính ngữ đặc biệt của 見る là ご覧になる!'
+  },
+  {
+    id: 18,
+    kind: 'mondai1',
+    tag: 'Tôn kính vs Khiêm nhường',
+    sentence: 'お荷物をお預かり（　　　）。こちらへどうぞ。',
+    vi: 'Tôi xin phép giữ hành lý giúp quý khách ạ. Mời quý khách lối này.',
+    answer: 'いたします',
+    distractors: ['なさいます', 'くださいます', 'になります'],
+    tip: 'Mình làm hành động giữ đồ giúp khách ➔ Dùng Khiêm nhường ngữ お/ご + danh động từ + いたします.'
+  },
+  {
+    id: 19,
+    kind: 'mondai1',
+    tag: 'Bị động sai khiến',
+    sentence: 'アルバイト先で店長に毎日遅くまで（　　　）、大変でした。',
+    vi: 'Ở chỗ làm thêm tôi bị cửa hàng trưởng bắt làm đến tận khuya mỗi ngày, vất vả lắm.',
+    answer: '働かされて',
+    distractors: ['働かせて', '働かれて', '働いて'],
+    tip: 'Bị cấp trên bắt làm ngoài ý muốn ➔ Bị động sai khiến nhóm 1 rút gọn: 働かせられる → 働かされる.'
+  },
+  {
+    id: 20,
+    kind: 'mondai1',
+    tag: 'Khẩu ngữ hội thoại',
+    sentence: 'A:「傘、持っていかないの？」 B:「あ、玄関に（　　　）！取ってくる。」',
+    vi: 'A: "Không mang ô đi à?" B: "Á, tớ lỡ để quên ở lối vào mất rồi! Để đi lấy."',
+    answer: '忘れちゃった',
+    distractors: ['忘れといた', '忘れてある', '忘れなきゃ'],
+    tip: 'Lỡ để quên mất rồi (～てしまった) ➔ Dạng rút gọn hội thoại là ～ちゃった (忘れちゃった).'
+  },
+
+  // --- MONDAI 2: Sắp xếp câu Dấu sao ★ (16 câu chuẩn form đề thi JLPT N4) ---
+  {
+    id: 21,
+    kind: 'star',
+    tag: 'Mondai 2 ★ — ほど～ない',
+    prefix: '今年の夏は',
+    suffix: '暑くないです。',
+    chunks: ['去年の', '夏', 'ほど', 'あまり'],
+    answerOrder: ['去年の', '夏', 'ほど', 'あまり'],
+    starIndex: 2,
+    vi: 'Mùa hè năm nay không nóng lắm bằng mùa hè năm ngoái.',
+    tip: 'Khóa đuôi: Cuối câu là 暑くないです (phủ định) ➔ [去年の] [夏] ★[ほど] [あまり] 暑くないです.'
+  },
+  {
+    id: 22,
+    kind: 'star',
+    tag: 'Mondai 2 ★ — ～のは～からだ',
+    prefix: '私が日本へ',
+    suffix: 'からです。',
+    chunks: ['来た', 'のは', 'アニメを', '勉強したい'],
+    answerOrder: ['来た', 'のは', 'アニメを', '勉強したい'],
+    starIndex: 1,
+    vi: 'Sở dĩ tôi đến Nhật là vì muốn học về anime.',
+    tip: 'Khóa đầu: sau 日本へ là động từ [来た], bắt cặp ★[のは] để khớp [からです] ở cuối ➔ 来た ★のは アニメを 勉強したい.'
+  },
+  {
+    id: 23,
+    kind: 'star',
+    tag: 'Mondai 2 ★ — ～ば～ほど',
+    prefix: '漢字は',
+    suffix: 'なります。',
+    chunks: ['書けば', '書く', 'ほど', '上手に'],
+    answerOrder: ['書けば', '書く', 'ほど', '上手に'],
+    starIndex: 2,
+    vi: 'Chữ Kanji càng viết sẽ càng giỏi hơn.',
+    tip: 'Cặp keo sơn: [Vば] + [Vる] + [ほど] ➔ [書けば] [書く] ★[ほど] [上手に] なります.'
+  },
+  {
+    id: 24,
+    kind: 'star',
+    tag: 'Mondai 2 ★ — いくら～ても',
+    prefix: 'この問題は',
+    suffix: '分かりません。',
+    chunks: ['いくら', '考えて', 'みても', 'ぜんぜん'],
+    answerOrder: ['いくら', '考えて', 'みても', 'ぜんぜん'],
+    starIndex: 2,
+    vi: 'Câu hỏi này dù có thử nghĩ bao nhiêu đi nữa cũng hoàn toàn không hiểu.',
+    tip: 'Đầu đặt [いくら], ghép [考えて] + ★[みても] (thử nghĩ dù...), cuối đặt [ぜんぜん] đứng ngay trước phủ định 分かりません!'
+  },
+  {
+    id: 25,
+    kind: 'star',
+    tag: 'Mondai 2 ★ — Từ để hỏi + か',
+    prefix: '明日の',
+    suffix: '教えてください。',
+    chunks: ['電車が', '何時に', '出る', 'か'],
+    answerOrder: ['電車が', '何時に', '出る', 'か'],
+    starIndex: 3,
+    vi: 'Xin hãy cho tôi biết mấy giờ tàu điện ngày mai khởi hành.',
+    tip: 'Có từ để hỏi 何時に ➔ Chủ ngữ [電車が] + [何時に] + [出る] + ★[か] 教えてください.'
+  },
+  {
+    id: 26,
+    kind: 'star',
+    tag: 'Mondai 2 ★ — ～ようにする',
+    prefix: '遅刻を',
+    suffix: 'しています。',
+    chunks: ['しない', 'ように', '毎日', '気をつけて'],
+    answerOrder: ['しない', 'ように', '毎日', '気をつけて'],
+    starIndex: 1,
+    vi: 'Để không bị đi muộn, mỗi ngày tôi đều chú ý.',
+    tip: 'Khóa đầu: sau 遅刻を là [しない] + ★[ように] (để không), cuối câu có しています ghép với [気をつけて] ➔ しない ★ように 毎日 気をつけて.'
+  },
+  {
+    id: 27,
+    kind: 'star',
+    tag: 'Mondai 2 ★ — ～かどうか',
+    prefix: 'サイズが',
+    suffix: '着てみます。',
+    chunks: ['合う', 'か', 'どうか', '一度'],
+    answerOrder: ['合う', 'か', 'どうか', '一度'],
+    starIndex: 2,
+    vi: 'Để xem kích cỡ có vừa hay không, tôi sẽ mặc thử một lần.',
+    tip: 'Sau サイズが là [合う], nối thành cặp [か] + ★[どうか], cuối cùng là phó từ [一度] bổ nghĩa cho 着てみます!'
+  },
+  {
+    id: 28,
+    kind: 'star',
+    tag: 'Mondai 2 ★ — ～によると～そうだ',
+    prefix: '今朝の',
+    suffix: 'そうです。',
+    chunks: ['新聞に', 'よると', '来月から', '安くなる'],
+    answerOrder: ['新聞に', 'よると', '来月から', '安くなる'],
+    starIndex: 1,
+    vi: 'Theo tờ báo sáng nay, nghe nói từ tháng sau giá sẽ rẻ đi.',
+    tip: 'Khóa đầu: sau 今朝の là Danh từ [新聞に] + ★[よると], khóa đuôi: trước そうです là Thể thông thường [安くなる].'
+  },
+  {
+    id: 29,
+    kind: 'star',
+    tag: 'Mondai 2 ★ — ～てあげる/もらう',
+    prefix: '私は',
+    suffix: 'もらいました。',
+    chunks: ['友達に', '日本の', 'お菓子を', '送って'],
+    answerOrder: ['友達に', '日本の', 'お菓子を', '送って'],
+    starIndex: 2,
+    vi: 'Tôi đã được bạn gửi cho bánh kẹo Nhật Bản.',
+    tip: 'Sau 私は là [友達に], cụm danh từ [日本の] + ★[お菓子を], trước もらいました là Vて [送って]!'
+  },
+  {
+    id: 30,
+    kind: 'star',
+    tag: 'Mondai 2 ★ — ～てほしい',
+    prefix: 'テスト中は',
+    suffix: 'ほしいです。',
+    chunks: ['隣の', '人の', '答えを', '見ないで'],
+    answerOrder: ['隣の', '人の', '答えを', '見ないで'],
+    starIndex: 3,
+    vi: 'Trong giờ kiểm tra, tôi muốn bạn đừng nhìn đáp án của người bên cạnh.',
+    tip: 'Xếp cụm sở hữu liên hoàn: [隣の] + [人の] + [答えを] + ★[見ないで] ほしいです.'
+  },
+  {
+    id: 31,
+    kind: 'star',
+    tag: 'Mondai 2 ★ — ～のに (Mục đích)',
+    prefix: 'この辞書は',
+    suffix: '便利です。',
+    chunks: ['漢字の', '意味を', '調べる', 'のに'],
+    answerOrder: ['漢字の', '意味を', '調べる', 'のに'],
+    starIndex: 2,
+    vi: 'Cuốn từ điển này rất tiện để tra nghĩa của chữ Kanji.',
+    tip: 'Cụm [漢字の] + [意味を] + ★[調べる] + [のに] 便利です (Vる + のに + 便利).'
+  },
+  {
+    id: 32,
+    kind: 'star',
+    tag: 'Mondai 2 ★ — ～たばかり',
+    prefix: 'このカメラは',
+    suffix: '壊れてしまいました。',
+    chunks: ['先週', '買った', 'ばかり', 'なのに'],
+    answerOrder: ['先週', '買った', 'ばかり', 'なのに'],
+    starIndex: 2,
+    vi: 'Chiếc máy ảnh này mới mua tuần trước thế mà đã hỏng mất rồi.',
+    tip: 'Khóa cặp [買った] + ★[ばかり] + [なのに] (vì ばかり là danh từ nên nối với のに phải dùng なのに!).'
+  },
+  {
+    id: 33,
+    kind: 'star',
+    tag: 'Mondai 2 ★ — ～やすい / にくい',
+    prefix: '先生の',
+    suffix: '分かりやすいです。',
+    chunks: ['説明は', 'とても', '丁寧', 'で'],
+    answerOrder: ['説明は', 'とても', '丁寧', 'で'],
+    starIndex: 2,
+    vi: 'Lời giải thích của thầy rất cẩn thận và dễ hiểu.',
+    tip: 'Sau 先生の là [説明は], phó từ [とても] + tính từ な ★[丁寧] + [で] nối với 分かりやすいです.'
+  },
+  {
+    id: 34,
+    kind: 'star',
+    tag: 'Mondai 2 ★ — Kính ngữ おVになる',
+    prefix: '社長は',
+    suffix: 'なりました。',
+    chunks: ['昨日の', '夕方に', '東京へ', 'お戻りに'],
+    answerOrder: ['昨日の', '夕方に', '東京へ', 'お戻りに'],
+    starIndex: 3,
+    vi: 'Giám đốc đã quay về Tokyo vào chiều tối hôm qua rồi ạ.',
+    tip: 'Khóa đuôi: trước なりました là ★[お戻りに] (おVになる); cụm thời gian [昨日の] + [夕方に] + [東京へ] お戻りに.'
+  },
+  {
+    id: 35,
+    kind: 'star',
+    tag: 'Mondai 2 ★ — ～ておく (Chuẩn bị)',
+    prefix: 'お客様が',
+    suffix: 'おきました。',
+    chunks: ['来る', '前に', '部屋を', '片付けて'],
+    answerOrder: ['来る', '前に', '部屋を', '片付けて'],
+    starIndex: 1,
+    vi: 'Trước khi khách đến, tôi đã dọn dẹp sẵn phòng rồi.',
+    tip: 'Sau お客様が là [来る] + ★[前に], sau đó là [部屋を] + [片付けて] おきました.'
+  },
+  {
+    id: 36,
+    kind: 'star',
+    tag: 'Mondai 2 ★ — Khiêm nhường ngữ',
+    prefix: '先生に',
+    suffix: '拝見しました。',
+    chunks: ['貸して', 'いただいた', '本を', 'さっそく'],
+    answerOrder: ['貸して', 'いただいた', '本を', 'さっそく'],
+    starIndex: 1,
+    vi: 'Cuốn sách được thầy cho mượn, tôi đã xem ngay lập tức rồi ạ.',
+    tip: 'Cụm định ngữ [貸して] + ★[いただいた] + [本を] + [さっそく] 拝見しました.'
+  }
+];
+
 window.GRAMMAR_DATA = GRAMMAR_DATA;
 window.GRAMMAR_PARTICLES = GRAMMAR_PARTICLES;
 window.GRAMMAR_SCAN_TIPS = GRAMMAR_SCAN_TIPS;
 window.HOT_GRAMMAR_IDS = HOT_GRAMMAR_IDS;
 window.GRAMMAR_FAST_SCAN_SECTIONS = GRAMMAR_FAST_SCAN_SECTIONS;
+window.GRAMMAR_PRACTICE_DATA = GRAMMAR_PRACTICE_DATA;
 window.JLPT_TRAP_QUESTIONS = JLPT_TRAP_QUESTIONS;

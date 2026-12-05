@@ -1875,6 +1875,102 @@ kbd {
   line-height: 1.5;
 }
 
+/* MONDAI 2 STAR-ORDERING BUILDER */
+.star-sentence-box {
+  background: var(--bg-soft);
+  border: 1.5px solid var(--border);
+  border-radius: 14px;
+  padding: 16px 14px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-size: 1.08rem;
+  font-weight: 700;
+  line-height: 1.6;
+  margin-bottom: 14px;
+}
+
+.star-slot {
+  min-width: 78px;
+  min-height: 40px;
+  padding: 6px 12px;
+  border-radius: 10px;
+  border: 2px dashed var(--border-strong);
+  background: var(--bg-elev);
+  color: var(--text);
+  font-family: 'Noto Sans JP', sans-serif;
+  font-size: 0.96rem;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.14s;
+}
+
+.star-slot.is-star {
+  border-color: var(--warn);
+  box-shadow: 0 0 0 2px rgba(251, 191, 36, 0.22);
+}
+
+.star-slot.filled {
+  border-style: solid;
+  border-color: var(--primary);
+  background: rgba(255, 92, 138, 0.14);
+}
+
+.star-slot.is-correct {
+  border-color: var(--success);
+  background: rgba(52, 211, 153, 0.18);
+}
+
+.star-slot.is-wrong {
+  border-color: var(--danger);
+  background: rgba(251, 113, 133, 0.18);
+}
+
+.star-bank {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.star-chip {
+  border: 1.5px solid var(--border);
+  background: var(--bg-soft);
+  color: var(--text);
+  padding: 9px 15px;
+  border-radius: 12px;
+  font-family: 'Noto Sans JP', sans-serif;
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: var(--cel-shadow);
+  transition: all 0.14s;
+}
+
+.star-chip:hover:not(:disabled) {
+  border-color: var(--primary);
+  transform: translateY(-2px);
+}
+
+.star-chip:disabled {
+  opacity: 0.32;
+  cursor: default;
+  box-shadow: none;
+}
+
+.star-actions {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
 .gram-meaning {
   font-size: 1rem;
   font-weight: 700;

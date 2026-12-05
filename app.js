@@ -11,6 +11,7 @@
   const GRAMMAR_SCAN_TIPS = window.GRAMMAR_SCAN_TIPS || {};
   const HOT_GRAMMAR_IDS = new Set(window.HOT_GRAMMAR_IDS || []);
   const GRAMMAR_FAST_SCAN = window.GRAMMAR_FAST_SCAN_SECTIONS || null;
+  const GRAMMAR_PRACTICE = window.GRAMMAR_PRACTICE_DATA || [];
   const JLPT_TRAPS = window.JLPT_TRAP_QUESTIONS || [];
   const STORAGE_KEY = 'n4_vocab_dojo_v1';
   const track = (name, params = {}) => {
@@ -206,7 +207,15 @@
     qScore: 0,
     qCombo: 0,
     qAnswered: false,
-    qWrong: []
+    qWrong: [],
+    gpList: [],
+    gpIndex: 0,
+    gpScore: 0,
+    gpCombo: 0,
+    gpAnswered: false,
+    gpWrong: [],
+    gpStarSlots: [null, null, null, null],
+    gpStarPool: []
   };
 
   // List pagination
@@ -2351,14 +2360,16 @@
 
   function renderGrammarTab() {
     updateGrammarProgressHeader();
-    $('gramFilterCard').classList.toggle('hidden', gramState.mode === 'scan');
+    $('gramFilterCard').classList.toggle('hidden', gramState.mode === 'scan' || gramState.mode === 'practice');
     $('gramListPanel').classList.toggle('hidden', gramState.mode !== 'list');
     $('gramScanPanel').classList.toggle('hidden', gramState.mode !== 'scan');
+    $('gramPracticePanel').classList.toggle('hidden', gramState.mode !== 'practice');
     $('gramFcPanel').classList.toggle('hidden', gramState.mode !== 'flashcard');
     $('gramQuizPanel').classList.toggle('hidden', gramState.mode !== 'quiz');
 
     if (gramState.mode === 'list') renderGrammarList();
     else if (gramState.mode === 'scan') renderGrammarScanPanel();
+    else if (gramState.mode === 'practice') startGrammarPractice();
     else if (gramState.mode === 'flashcard') initGrammarFlashcard(false);
     else if (gramState.mode === 'quiz') startGrammarQuiz();
   }
@@ -2443,8 +2454,10 @@
           ${starTips.map((t) => `<li>${escapeHtml(t)}</li>`).join('')}
         </ol>
         <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:4px;">
-          <button type="button" class="btn-primary btn-sm" id="scanStartHotQuizBtn">🔥 Thi thử 60 cấu trúc tủ JLPT</button>
-          <button type="button" class="btn-warn btn-sm" id="scanStartTrapQuizBtn">⚡ Luyện ngay 32 câu bẫy JLPT N4</button>
+          <button type="button" class="btn-primary btn-sm" id="scanStartPracticeM1Btn">📝 Làm 20 bài tập Mondai 1 (Dấu hiệu 3s)</button>
+          <button type="button" class="btn-secondary btn-sm" id="scanStartPracticeStarBtn">★ Làm 16 bài tập Sắp xếp Dấu sao</button>
+          <button type="button" class="btn-ghost btn-sm" id="scanStartHotQuizBtn">🔥 Thi 60 cấu trúc tủ</button>
+          <button type="button" class="btn-warn btn-sm" id="scanStartTrapQuizBtn">⚡ Luyện 32 câu bẫy JLPT</button>
         </div>
       </div>
     `;
@@ -2616,6 +2629,176 @@
     const sTip = GRAMMAR_SCAN_TIPS[g.id];
     $('gramQFbDetail').innerHTML = `<strong>${escapeHtml(g.pattern)}</strong> (${escapeHtml(g.form)}) = <strong>${escapeHtml(g.meaning)}</strong>${sTip ? `<br/>⚡ <strong style="color:var(--warn)">Mẹo lướt 3s:</strong> ${escapeHtml(sTip)}` : ''}${pTip ? `<br/>🏷️ <strong style="color:var(--accent)">Trợ từ / Dấu hiệu:</strong> ${escapeHtml(pTip)}` : ''}<br/>💡 ${escapeHtml(g.note)}`;
     speakJP(fullSentence, false);
+  }
+
+  // --- GRAMMAR PRACTICE DRILL (MONDAI 1 + ★ STAR ORDERING) ---
+  function startGrammarPractice(overrideList = null) {
+    let pool;
+    if (overrideList && overrideList.length > 0) {
+      pool = overrideList.slice();
+    } else {
+      const tf = $('gpTypeFilter') ? $('gpTypeFilter').value : 'all';
+      pool = GRAMMAR_PRACTICE.filter((item) => tf === 'all' || item.kind === tf);
+    }
+    if (pool.length === 0) pool = GRAMMAR_PRACTICE.slice();
+    gramState.gpList = shuffle(pool);
+    gramState.gpIndex = 0;
+    gramState.gpScore = 0;
+    gramState.gpCombo = 0;
+    gramState.gpAnswered = false;
+    gramState.gpWrong = [];
+    $('gpPlayWrap').classList.remove('hidden');
+    $('gpDoneBox').classList.add('hidden');
+    renderGrammarPracticeQuestion();
+  }
+
+  function renderGrammarPracticeQuestion() {
+    if (gramState.gpIndex >= gramState.gpList.length) {
+      const total = gramState.gpList.length;
+      const correct = total - gramState.gpWrong.length;
+      const acc = total > 0 ? Math.round((correct / total) * 100) : 0;
+      $('gpPlayWrap').classList.add('hidden');
+      $('gpDoneBox').classList.remove('hidden');
+      $('gpDoneTitle').textContent = acc >= 80 ? '🏆 Xuất sắc! Bạn đã nắm chắc bài tập JLPT N4!' : '📝 Hoàn thành lượt Bài tập JLPT N4!';
+      $('gpDoneSummary').textContent = `Đúng ${correct}/${total} câu (${acc}%) • Tổng điểm: ${gramState.gpScore}`;
+      $('gpRetryWrongBtn').classList.toggle('hidden', gramState.gpWrong.length === 0);
+      sfxWin();
+      track('grammar_practice_completed', { total, correct, accuracy: acc, score: gramState.gpScore });
+      return;
+    }
+
+    const item = gramState.gpList[gramState.gpIndex];
+    gramState.gpAnswered = false;
+    $('gpProgress').textContent = `${gramState.gpIndex + 1} / ${gramState.gpList.length}`;
+    $('gpScore').textContent = gramState.gpScore;
+    $('gpCombo').textContent = `🔥 ${gramState.gpCombo}`;
+    $('gpTagBadge').textContent = item.tag;
+    $('gpVi').textContent = `Nghĩa: ${item.vi}`;
+    $('gpFb').classList.add('hidden');
+
+    if (item.kind === 'mondai1') {
+      $('gpSub').textContent = 'Chọn đáp án đúng theo dấu hiệu lướt 3 giây:';
+      $('gpPromptMain').textContent = item.sentence;
+      $('gpM1Options').classList.remove('hidden');
+      $('gpStarWrap').classList.add('hidden');
+      const choices = shuffle([item.answer, ...item.distractors]);
+      $('gpM1Options').innerHTML = choices.map((c, idx) => `
+        <button type="button" class="quiz-opt jp" data-gp-m1="${escapeHtml(c)}">
+          <span class="opt-key">${idx + 1}</span>
+          <span>${escapeHtml(c)}</span>
+        </button>
+      `).join('');
+    } else {
+      $('gpSub').textContent = 'Bấm chọn 4 mảnh ghép để xếp thành câu hoàn chỉnh (chú ý vị trí ★):';
+      $('gpPromptMain').textContent = '';
+      $('gpM1Options').classList.add('hidden');
+      $('gpStarWrap').classList.remove('hidden');
+      gramState.gpStarSlots = [null, null, null, null];
+      gramState.gpStarPool = shuffle(item.chunks.map((text, idx) => ({ id: idx, text })));
+      renderStarBuilder();
+    }
+  }
+
+  function renderStarBuilder() {
+    const item = gramState.gpList[gramState.gpIndex];
+    if (!item || item.kind !== 'star') return;
+
+    const slotsHtml = gramState.gpStarSlots.map((chipId, sIdx) => {
+      const isStar = sIdx === item.starIndex;
+      const chip = chipId !== null ? gramState.gpStarPool.find((c) => c.id === chipId) : null;
+      let cls = 'star-slot';
+      if (isStar) cls += ' is-star';
+      if (chip) cls += ' filled';
+      if (gramState.gpAnswered) {
+        const expected = item.answerOrder[sIdx];
+        cls += (chip && chip.text === expected) ? ' is-correct' : ' is-wrong';
+      }
+      const label = chip ? escapeHtml(chip.text) : (isStar ? '★' : `${sIdx + 1}`);
+      return `<button type="button" class="${cls}" data-star-slot="${sIdx}" ${gramState.gpAnswered ? 'disabled' : ''}>${label}</button>`;
+    }).join('');
+
+    $('gpStarSentenceBox').innerHTML = `<span>${escapeHtml(item.prefix)}</span> ${slotsHtml} <span>${escapeHtml(item.suffix)}</span>`;
+
+    const used = new Set(gramState.gpStarSlots.filter((x) => x !== null));
+    $('gpStarBank').innerHTML = gramState.gpStarPool.map((c) => `
+      <button type="button" class="star-chip" data-star-chip="${c.id}" ${(used.has(c.id) || gramState.gpAnswered) ? 'disabled' : ''}>${escapeHtml(c.text)}</button>
+    `).join('');
+
+    const allFilled = gramState.gpStarSlots.every((x) => x !== null);
+    $('gpStarCheckBtn').disabled = !allFilled || gramState.gpAnswered;
+    $('gpStarResetBtn').disabled = gramState.gpAnswered;
+  }
+
+  function handlePracticeMondai1(ans) {
+    if (gramState.gpAnswered) return;
+    gramState.gpAnswered = true;
+    const item = gramState.gpList[gramState.gpIndex];
+    const ok = ans === item.answer;
+
+    document.querySelectorAll('#gpM1Options .quiz-opt').forEach((btn) => {
+      btn.disabled = true;
+      if (btn.dataset.gpM1 === item.answer) btn.classList.add('correct');
+      else if (btn.dataset.gpM1 === ans && !ok) btn.classList.add('wrong');
+    });
+
+    if (ok) {
+      gramState.gpScore += 10 + Math.min(gramState.gpCombo * 2, 10);
+      gramState.gpCombo++;
+      addXP(10);
+      sfxCorrect();
+    } else {
+      gramState.gpCombo = 0;
+      if (!gramState.gpWrong.some((x) => x.id === item.id)) gramState.gpWrong.push(item);
+      sfxWrong();
+    }
+    $('gpScore').textContent = gramState.gpScore;
+    $('gpCombo').textContent = `🔥 ${gramState.gpCombo}`;
+
+    const fullSentence = item.sentence.replace('（　　　）', item.answer);
+    const fb = $('gpFb');
+    fb.classList.remove('hidden', 'is-wrong');
+    if (!ok) fb.classList.add('is-wrong');
+    $('gpFbTitle').textContent = ok ? '✅ Chính xác!' : `❌ Đáp án đúng: ${item.answer}`;
+    $('gpFbDetail').innerHTML = `<strong>${escapeHtml(fullSentence)}</strong><br/>⚡ <strong style="color:var(--warn)">Mẹo giải:</strong> ${escapeHtml(item.tip)}`;
+    speakJP(fullSentence, false);
+  }
+
+  function handlePracticeStarCheck() {
+    if (gramState.gpAnswered) return;
+    const item = gramState.gpList[gramState.gpIndex];
+    if (!item || gramState.gpStarSlots.some((x) => x === null)) return;
+
+    gramState.gpAnswered = true;
+    const userWords = gramState.gpStarSlots.map((id) => gramState.gpStarPool.find((c) => c.id === id).text);
+    const isExact = userWords.every((w, i) => w === item.answerOrder[i]);
+    const starWord = item.answerOrder[item.starIndex];
+    const starCorrect = userWords[item.starIndex] === starWord;
+    const ok = isExact;
+
+    renderStarBuilder();
+
+    if (ok) {
+      gramState.gpScore += 15 + Math.min(gramState.gpCombo * 2, 12);
+      gramState.gpCombo++;
+      addXP(12);
+      sfxCorrect();
+    } else {
+      gramState.gpCombo = 0;
+      if (!gramState.gpWrong.some((x) => x.id === item.id)) gramState.gpWrong.push(item);
+      sfxWrong();
+    }
+    $('gpScore').textContent = gramState.gpScore;
+    $('gpCombo').textContent = `🔥 ${gramState.gpCombo}`;
+
+    const fullSentence = `${item.prefix} ${item.answerOrder.join(' ')} ${item.suffix}`;
+    const fb = $('gpFb');
+    fb.classList.remove('hidden', 'is-wrong');
+    if (!ok) fb.classList.add('is-wrong');
+    $('gpFbTitle').textContent = ok
+      ? `✅ Chuẩn xác! Đáp án ★ là 「${starWord}」`
+      : (starCorrect ? `⚠️ Đúng vị trí ★「${starWord}」nhưng thứ tự các mảnh khác chưa chuẩn!` : `❌ Đáp án ★ đúng là 「${starWord}」`);
+    $('gpFbDetail').innerHTML = `<strong>Câu chuẩn:</strong> <span class="jp">${escapeHtml(fullSentence)}</span><br/>⚡ <strong style="color:var(--warn)">Mẹo Mondai 2:</strong> ${escapeHtml(item.tip)}`;
+    speakJP(`${item.prefix}${item.answerOrder.join('')}${item.suffix}`, false);
   }
 
   // --- VOCAB LIST ---
@@ -3315,6 +3498,24 @@
     $('gramQNewRound').addEventListener('click', () => startGrammarQuiz());
     $('gramQRetryWrong').addEventListener('click', () => startGrammarQuiz(gramState.qWrong.slice()));
     $('gramScanPanel').addEventListener('click', (e) => {
+      if (e.target.closest('#scanStartPracticeM1Btn')) {
+        $('gpTypeFilter').value = 'mondai1';
+        gramState.mode = 'practice';
+        $('gramModeGroup').querySelectorAll('.pill-opt').forEach((b) => {
+          b.classList.toggle('active', b.dataset.val === 'practice');
+        });
+        renderGrammarTab();
+        return;
+      }
+      if (e.target.closest('#scanStartPracticeStarBtn')) {
+        $('gpTypeFilter').value = 'star';
+        gramState.mode = 'practice';
+        $('gramModeGroup').querySelectorAll('.pill-opt').forEach((b) => {
+          b.classList.toggle('active', b.dataset.val === 'practice');
+        });
+        renderGrammarTab();
+        return;
+      }
       if (e.target.closest('#scanStartHotQuizBtn')) {
         $('gramGroupFilter').value = 'all';
         $('gramStatusFilter').value = 'hot';
@@ -3333,6 +3534,47 @@
         switchTab('quiz');
         startQuiz();
       }
+    });
+
+    // Grammar Practice Drill events (Mondai 1 + Star Ordering)
+    $('gpTypeFilter').addEventListener('change', () => startGrammarPractice());
+    $('gpRestartBtn').addEventListener('click', () => startGrammarPractice());
+    $('gpNewRoundBtn').addEventListener('click', () => startGrammarPractice());
+    $('gpRetryWrongBtn').addEventListener('click', () => startGrammarPractice(gramState.gpWrong.slice()));
+    $('gpM1Options').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-gp-m1]');
+      if (btn) handlePracticeMondai1(btn.dataset.gpM1);
+    });
+    $('gpStarBank').addEventListener('click', (e) => {
+      if (gramState.gpAnswered) return;
+      const chipBtn = e.target.closest('[data-star-chip]');
+      if (!chipBtn) return;
+      const chipId = Number(chipBtn.dataset.starChip);
+      const emptyIdx = gramState.gpStarSlots.indexOf(null);
+      if (emptyIdx !== -1) {
+        gramState.gpStarSlots[emptyIdx] = chipId;
+        renderStarBuilder();
+      }
+    });
+    $('gpStarSentenceBox').addEventListener('click', (e) => {
+      if (gramState.gpAnswered) return;
+      const slotBtn = e.target.closest('[data-star-slot]');
+      if (!slotBtn) return;
+      const sIdx = Number(slotBtn.dataset.starSlot);
+      if (gramState.gpStarSlots[sIdx] !== null) {
+        gramState.gpStarSlots[sIdx] = null;
+        renderStarBuilder();
+      }
+    });
+    $('gpStarResetBtn').addEventListener('click', () => {
+      if (gramState.gpAnswered) return;
+      gramState.gpStarSlots = [null, null, null, null];
+      renderStarBuilder();
+    });
+    $('gpStarCheckBtn').addEventListener('click', handlePracticeStarCheck);
+    $('gpNextBtn').addEventListener('click', () => {
+      gramState.gpIndex++;
+      renderGrammarPracticeQuestion();
     });
 
     // Match game
