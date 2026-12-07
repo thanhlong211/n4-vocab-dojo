@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0c111d" />
+  <meta name="description" content="Dual-Goal Study Studio — Trang học song mục tiêu IELTS Academic Band 6.0 & JLPT N3: Flashcard 3D có phát âm, Công thức nâng Band 5.0 lên 6.0, Ngữ pháp N3 mẹo 3 giây, Tính điểm chuẩn & Luyện bẫy đề thi thật." />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%2314b8a6'/%3E%3Cstop offset='100%25' stop-color='%23ff5c8a'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='white' font-size='23' font-weight='800' font-family='sans-serif'%3E6%E3%83%BBN3%3C/text%3E%3C/svg%3E" />
+  <title>IELTS 6.0 &amp; JLPT N3 Studio — Chinh Phục Song Mục Tiêu</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Noto+Sans+JP:wght@400;500;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="dual-goal.css" />
+</head>
+<body data-track="ielts">
+  <div class="studio-shell">
+    <!-- HEADER / TOPBAR -->
+    <header class="studio-topbar">
+      <div class="brand-group">
+        <a href="index.html" class="back-dojo-link" title="Quay về trang học từ vựng JLPT N4 Dojo">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/></svg>
+          <span>N4 Dojo</span>
+        </a>
+        <div class="brand-mark" aria-hidden="true">6·N3</div>
+        <div class="brand-title">
+          <h1>IELTS 6.0 &amp; JLPT N3 Studio</h1>
+          <p>Lộ trình thực chiến nâng Band 6.0 &amp; vượt chuẩn 95/180 N3</p>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <div class="metric-chip" title="Tổng điểm kinh nghiệm tích lũy">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+          <span id="xpBadge" class="num">0 XP</span>
+        </div>
+        <div class="metric-chip" title="Tổng số mục kiến thức đã thuộc">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>
+          <span id="masteredBadge" class="num">0 Đã thuộc</span>
+        </div>
+        <div class="metric-chip streak" title="Chuỗi ngày duy trì mục tiêu kép">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2c.5 4-2 6-2 10a4 4 0 0 0 8 0c0-3-1.5-5-3-7 .5 2-.5 3.5-2 3.5C13 6 12.5 3.5 12 2z"/></svg>
+          <span id="streakBadge" class="num">1 ngày</span>
+        </div>
+        <button id="btnToggleSound" class="icon-control" type="button" title="Bật / Tắt âm thanh phản hồi" aria-label="Bật hoặc tắt âm thanh hiệu ứng" aria-pressed="true">
+          <svg id="icoSoundOn" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+          <svg id="icoSoundOff" class="hidden" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>
+        </button>
+        <button id="btnToggleTheme" class="icon-control" type="button" title="Đổi chế độ Tối / Sáng" aria-label="Đổi chế độ giao diện Tối hoặc Sáng" aria-pressed="false">
+          <svg id="icoThemeMoon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          <svg id="icoThemeSun" class="hidden" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- CONTROL DECK: TRACK SWITCHER + 4 STUDY MODES -->
+    <div class="control-deck">
+      <div class="track-switcher" role="group" aria-label="Chọn mục tiêu học tập">
+        <button type="button" class="track-btn active" data-set-track="ielts">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+          <span>IELTS Target 6.0</span>
+          <span id="countIeltsTrack" class="track-badge">0%</span>
+        </button>
+        <button type="button" class="track-btn" data-set-track="n3">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7V4h16v3"/><path d="M9 20h6"/><path d="M12 4v16"/></svg>
+          <span>JLPT N3</span>
+          <span id="countN3Track" class="track-badge">0%</span>
+        </button>
+        <button type="button" class="track-btn" data-set-track="dual">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2l3 7h7l-5.5 4.2 2 7-6.5-4.3-6.5 4.3 2-7L2 9h7z"/></svg>
+          <span>Lộ trình Kép</span>
+        </button>
+      </div>
+
+      <nav class="mode-tabs" role="tablist" aria-label="Chế độ luyện tập">
+        <button type="button" class="mode-tab active" role="tab" aria-selected="true" data-mode="overview">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
+          <span>Tổng quan &amp; Điểm</span>
+        </button>
+        <button type="button" class="mode-tab" role="tab" aria-selected="false" data-mode="flashcard">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 10h8"/><path d="M8 14h5"/></svg>
+          <span>Flashcard 3D</span>
+        </button>
+        <button type="button" class="mode-tab" role="tab" aria-selected="false" data-mode="patterns">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg>
+          <span>Công thức &amp; Ngữ pháp</span>
+        </button>
+        <button type="button" class="mode-tab" role="tab" aria-selected="false" data-mode="quiz">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/></svg>
+          <span>Luyện Quiz &amp; Bẫy Đề</span>
+        </button>
+      </nav>
+    </div>
+
+    <!-- ==================================================================
+         MODE 1: OVERVIEW, SCORE SIMULATORS, POMODORO & 12-WEEK ROADMAP
+         ================================================================== -->
+    <main>
+      <section id="panel-overview" class="mode-panel">
+        <div class="bento-top">
+          <!-- IELTS 6.0 SUMMARY -->
+          <article class="panel-card goal-card ielts-card">
+            <div>
+              <div class="goal-head">
+                <div>
+                  <span class="card-kicker kicker-ielts">Academic Target 6.0</span>
+                  <h2>Collocations &amp; Upgrade 6.0</h2>
+                </div>
+                <div id="ieltsPct" class="goal-big-num">0%</div>
+              </div>
+              <p style="font-size:0.84rem;color:var(--muted);margin-top:4px;">Tập trung cụm từ ăn điểm Task 2 / Speaking &amp; cách nâng câu từ Band 5.0 lên 6.0+.</p>
+            </div>
+            <div class="progress-rail" aria-label="Tiến độ từ vựng IELTS 6.0">
+              <div id="ieltsBar" class="progress-bar ielts" style="width: 0%"></div>
+            </div>
+            <div class="mini-metrics">
+              <div class="mini-box">
+                <strong id="ieltsMasteredCount">0</strong>
+                <span>Đã thuộc</span>
+              </div>
+              <div class="mini-box">
+                <strong id="ieltsLearningCount">0</strong>
+                <span>Đang ôn</span>
+              </div>
+              <div class="mini-box">
+                <strong id="ieltsTotalCount">48</strong>
+                <span>Cụm cốt lõi</span>
+              </div>
+            </div>
+            <div class="btn-row">
+              <button id="btnStartIeltsFc" type="button" class="btn btn-ielts">Học Flashcard IELTS</button>
+              <button id="btnStartIeltsQuiz" type="button" class="btn">Luyện đề 6.0</button>
+            </div>
+          </article>
+
+          <!-- JLPT N3 SUMMARY -->
+          <article class="panel-card goal-card n3-card">
+            <div>
+              <div class="goal-head">
+                <div>
+                  <span class="card-kicker kicker-n3">Target 95+/180 Điểm</span>
+                  <h2>Từ vựng &amp; Ngữ pháp JLPT N3</h2>
+                </div>
+                <div id="n3Pct" class="goal-big-num">0%</div>
+              </div>
+              <p style="font-size:0.84rem;color:var(--muted);margin-top:4px;">Nối tiếp từ nền N4: Hán tự có âm Hán-Việt, mẹo phân biệt trợ từ &amp; bẫy ngữ pháp N3.</p>
+            </div>
+            <div class="progress-rail" aria-label="Tiến độ từ vựng JLPT N3">
+              <div id="n3Bar" class="progress-bar n3" style="width: 0%"></div>
+            </div>
+            <div class="mini-metrics">
+              <div class="mini-box">
+                <strong id="n3MasteredCount">0</strong>
+                <span>Đã thuộc</span>
+              </div>
+              <div class="mini-box">
+                <strong id="n3LearningCount">0</strong>
+                <span>Đang ôn</span>
+              </div>
+              <div class="mini-box">
+                <strong id="n3TotalCount">48</strong>
+                <span>Từ trọng tâm</span>
+              </div>
+            </div>
+            <div class="btn-row">
+              <button id="btnStartN3Fc" type="button" class="btn btn-n3">Học Flashcard N3</button>
+              <button id="btnStartN3Quiz" type="button" class="btn">Luyện bẫy N3</button>
+            </div>
+          </article>
+
+          <!-- POMODORO DUAL FOCUS -->
+          <article class="panel-card goal-card pomodoro-card">
+            <div>
+              <span class="card-kicker kicker-gold">Pomodoro Song Ngữ</span>
+              <h2 style="font-size:1.08rem;font-weight:800;margin-top:6px;">Đồng hồ tập trung 25/5</h2>
+              <p style="font-size:0.82rem;color:var(--muted);margin-top:4px;">Chia 1 phiên IELTS + 1 phiên N3 mỗi ngày để không quá tải.</p>
+            </div>
+            <div class="pomo-display">
+              <span id="pomoClock" class="pomo-time">25:00</span>
+              <span id="pomoPhaseText" class="pomo-phase">Tập trung 25p</span>
+            </div>
+            <div style="font-size:0.81rem;color:var(--muted);display:flex;justify-content:space-between;">
+              <span>Hoàn thành hôm nay:</span>
+              <strong id="pomoSessionsDone" class="num" style="color:var(--text);">0 phiên</strong>
+            </div>
+            <div class="btn-row">
+              <button id="btnPomoToggle" type="button" class="btn btn-warn" style="flex:1;">Bắt đầu</button>
+              <button id="btnPomoModeBreak" type="button" class="btn" title="Chuyển nhanh nghỉ ngắn 5 phút">Nghỉ 5p</button>
+              <button id="btnPomoReset" type="button" class="btn" title="Đặt lại 25 phút">Đặt lại</button>
+            </div>
+          </article>
+        </div>
+
+        <!-- SCORE SIMULATORS (OFFICIAL IELTS 6.0 & JLPT N3 CALCULATORS) -->
+        <div class="simulators-grid">
+          <!-- IELTS 6.0 CALCULATOR -->
+          <section class="panel-card" aria-labelledby="simIeltsHeading">
+            <div class="sim-header">
+              <div>
+                <h3 id="simIeltsHeading">Máy tính chiến thuật IELTS Academic 6.0</h3>
+                <p style="font-size:0.81rem;color:var(--muted);">Kéo số câu đúng L/R (trên 40 câu) &amp; điểm dự kiến W/S để xem cách chạm Overall 6.0</p>
+              </div>
+              <span id="badgeIeltsOverall" class="sim-badge pass">Overall 6.0</span>
+            </div>
+
+            <div class="slider-list">
+              <div class="slider-row">
+                <label for="simIeltsL">Listening (câu/40)</label>
+                <input id="simIeltsL" type="range" min="10" max="40" step="1" value="24" />
+                <span id="valIeltsL" class="slider-val">24 (6.0)</span>
+              </div>
+              <div class="slider-row">
+                <label for="simIeltsR">Reading (câu/40)</label>
+                <input id="simIeltsR" type="range" min="10" max="40" step="1" value="24" />
+                <span id="valIeltsR" class="slider-val">24 (6.0)</span>
+              </div>
+              <div class="slider-row">
+                <label for="simIeltsW">Writing (Band)</label>
+                <input id="simIeltsW" type="range" min="4.0" max="8.5" step="0.5" value="5.5" />
+                <span id="valIeltsW" class="slider-val">5.5</span>
+              </div>
+              <div class="slider-row">
+                <label for="simIeltsS">Speaking (Band)</label>
+                <input id="simIeltsS" type="range" min="4.0" max="8.5" step="0.5" value="6.0" />
+                <span id="valIeltsS" class="slider-val">6.0</span>
+              </div>
+            </div>
+
+            <div id="verdictIeltsText" class="sim-verdict"></div>
+          </section>
+
+          <!-- JLPT N3 CALCULATOR -->
+          <section class="panel-card" aria-labelledby="simN3Heading">
+            <div class="sim-header">
+              <div>
+                <h3 id="simN3Heading">Máy tính điểm đỗ &amp; chống liệt JLPT N3</h3>
+                <p style="font-size:0.81rem;color:var(--muted);">Chuẩn đỗ N3: Tổng &ge; 95/180 điểm VÀ mỗi phần tối thiểu &ge; 19/60 điểm</p>
+              </div>
+              <span id="badgeN3Total" class="sim-badge pass">102 / 180</span>
+            </div>
+
+            <div class="slider-list">
+              <div class="slider-row">
+                <label for="simN3Lang">Từ vựng &amp; Ngữ pháp</label>
+                <input id="simN3Lang" type="range" min="0" max="60" step="1" value="36" />
+                <span id="valN3Lang" class="slider-val">36 / 60</span>
+              </div>
+              <div class="slider-row">
+                <label for="simN3Read">Đọc hiểu (Dokkai)</label>
+                <input id="simN3Read" type="range" min="0" max="60" step="1" value="32" />
+                <span id="valN3Read" class="slider-val">32 / 60</span>
+              </div>
+              <div class="slider-row">
+                <label for="simN3Listen">Nghe hiểu (Choukai)</label>
+                <input id="simN3Listen" type="range" min="0" max="60" step="1" value="34" />
+                <span id="valN3Listen" class="slider-val">34 / 60</span>
+              </div>
+            </div>
+
+            <div id="verdictN3Text" class="sim-verdict"></div>
+          </section>
+        </div>
+
+        <!-- 12-WEEK DUAL ROADMAP -->
+        <section class="panel-card" aria-labelledby="roadmapHeading">
+          <div class="section-head">
+            <div>
+              <h3 id="roadmapHeading">Lộ trình Kép 12 Tuần: Chạm IELTS 6.0 &amp; Đỗ JLPT N3</h3>
+              <p style="font-size:0.83rem;color:var(--muted);">Đánh dấu từng hạng mục thực hành hằng ngày để lưu tiến độ tự động trên trình duyệt.</p>
+            </div>
+            <span id="roadmapProgressBadge" class="metric-chip">0 / 18 mục hoàn thành</span>
+          </div>
+          <div id="roadmapContainer" class="roadmap-grid"></div>
+        </section>
+      </section>
+
+      <!-- ==================================================================
+           MODE 2: 3D FLASHCARD STUDIO
+           ================================================================== -->
+      <section id="panel-flashcard" class="mode-panel hidden">
+        <div class="filter-toolbar">
+          <div class="filter-controls">
+            <select id="fcTrackSelect" class="select-field" aria-label="Chọn bộ thẻ">
+              <option value="ielts">IELTS Academic 6.0</option>
+              <option value="n3">JLPT N3 Trọng tâm</option>
+            </select>
+            <select id="fcTopicSelect" class="select-field" aria-label="Lọc theo chủ đề">
+              <option value="all">Tất cả chủ đề</option>
+            </select>
+            <select id="fcStatusSelect" class="select-field" aria-label="Lọc theo trạng thái thuộc">
+              <option value="all">Tất cả thẻ</option>
+              <option value="hot">Trọng tâm hay ra thi</option>
+              <option value="unmastered">Chưa thuộc</option>
+              <option value="learning">Cần ôn kỹ</option>
+              <option value="mastered">Đã thuộc</option>
+            </select>
+            <input id="fcSearchInput" type="search" class="input-field" placeholder="Tìm từ, nghĩa Việt, Hán-Việt..." aria-label="Tìm kiếm thẻ từ" />
+          </div>
+          <div class="btn-row">
+            <span id="fcFilterSummary" class="metric-chip">48 thẻ</span>
+            <button id="btnShuffleFc" type="button" class="btn">Trộn thẻ</button>
+          </div>
+        </div>
+
+        <div class="fc-layout">
+          <div>
+            <div class="fc-stage">
+              <div id="fcCard3d" class="fc-card-3d" tabindex="0" role="button" aria-label="Thẻ Flashcard 3D — Bấm hoặc nhấn phím Space để lật thẻ">
+                <!-- FRONT FACE -->
+                <div class="fc-face fc-front">
+                  <div class="fc-meta-bar">
+                    <span id="fcFrontTopic" class="card-kicker kicker-ielts">Topic</span>
+                    <div class="btn-row">
+                      <span id="fcFrontHot" class="card-kicker kicker-gold hidden">Tủ thi thật</span>
+                      <span id="fcFrontCounter" class="metric-chip">1 / 48</span>
+                    </div>
+                  </div>
+
+                  <div class="fc-center">
+                    <div id="fcFrontTerm" class="fc-term">Term</div>
+                    <div id="fcFrontReading" class="fc-reading">/ipa/</div>
+                    <div id="fcFrontHint" class="fc-sub-hint">Nhấn Space hoặc chạm vào thẻ để xem cách nâng Band &amp; ví dụ</div>
+                  </div>
+
+                  <div class="fc-meta-bar">
+                    <button id="btnSpeakFront" type="button" class="btn">
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+                      <span>Phát âm mẫu</span>
+                    </button>
+                    <span style="font-size:0.79rem;color:var(--muted);">Phím tắt: Space lật · ←/→ chuyển · 1/2 đánh dấu</span>
+                  </div>
+                </div>
+
+                <!-- BACK FACE -->
+                <div class="fc-face fc-back">
+                  <div class="fc-meta-bar">
+                    <span id="fcBackTrackLabel" class="card-kicker kicker-ielts">Giải nghĩa &amp; Ứng dụng</span>
+                    <button id="btnSpeakExample" type="button" class="btn">
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+                      <span>Nghe câu ví dụ</span>
+                    </button>
+                  </div>
+
+                  <div id="fcBackMeaning" class="fc-meaning">Nghĩa tiếng Việt</div>
+
+                  <div class="fc-upgrade-box">
+                    <strong id="fcBackUpgradeTitle" style="color:var(--active-brand);">Nâng cấp diễn đạt</strong>
+                    <p id="fcBackUpgradeBody" style="color:var(--text-secondary);"></p>
+                  </div>
+
+                  <div class="fc-example-box">
+                    <strong id="fcBackExampleMain">Example sentence</strong>
+                    <span id="fcBackExampleSub" style="font-size:0.8rem;color:var(--muted);"></span>
+                    <span id="fcBackExampleVi" style="color:var(--active-brand);font-weight:600;">Dịch nghĩa ví dụ</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="fc-controls">
+              <div class="btn-row">
+                <button id="btnFcPrev" type="button" class="btn">← Trước</button>
+                <button id="btnFcFlip" type="button" class="btn">Lật thẻ (Space)</button>
+                <button id="btnFcNext" type="button" class="btn">Tiếp →</button>
+              </div>
+              <div class="btn-row">
+                <button id="btnFcNeedReview" type="button" class="btn btn-warn">1 · Cần ôn lại</button>
+                <button id="btnFcMastered" type="button" class="btn btn-success">2 · Đã thuộc (+15 XP)</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- RIGHT QUEUE SIDEBAR -->
+          <aside class="panel-card" aria-label="Danh sách thẻ trong bộ lọc hiện tại">
+            <div class="sim-header">
+              <h3>Danh sách thẻ đang mở</h3>
+              <span id="fcQueueCount" class="metric-chip">48 mục</span>
+            </div>
+            <div id="fcQueueList" class="fc-queue-list"></div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- ==================================================================
+           MODE 3: BAND 6.0 TEMPLATES & JLPT N3 GRAMMAR EXPLORER
+           ================================================================== -->
+      <section id="panel-patterns" class="mode-panel hidden">
+        <div class="filter-toolbar">
+          <div class="filter-controls">
+            <select id="patTrackSelect" class="select-field" aria-label="Chọn bộ mẫu câu hoặc ngữ pháp">
+              <option value="ielts">Công thức Writing &amp; Speaking Band 6.0</option>
+              <option value="n3">Cấu trúc Ngữ pháp JLPT N3 cốt lõi</option>
+            </select>
+            <select id="patCategorySelect" class="select-field" aria-label="Lọc theo nhóm kỹ năng">
+              <option value="all">Tất cả nhóm</option>
+            </select>
+            <input id="patSearchInput" type="search" class="input-field" placeholder="Tìm cấu trúc, mẹo 3 giây, ví dụ..." aria-label="Tìm kiếm cấu trúc" />
+          </div>
+          <div class="btn-row">
+            <button id="patHotOnlyBtn" type="button" class="btn" aria-pressed="false">Chỉ hiện tủ trọng tâm</button>
+            <span id="patCountText" class="metric-chip">18 mẫu</span>
+          </div>
+        </div>
+
+        <div id="patternsGrid" class="patterns-grid"></div>
+      </section>
+
+      <!-- ==================================================================
+           MODE 4: SMART QUIZ & EXAM TRAP ARENA
+           ================================================================== -->
+      <section id="panel-quiz" class="mode-panel hidden">
+        <div class="quiz-shell">
+          <!-- QUIZ SETUP -->
+          <div id="quizSetupBox" class="panel-card">
+            <div class="section-head">
+              <div>
+                <h3>Phòng luyện Phản xạ &amp; Bẫy Đề Thi Thật</h3>
+                <p style="font-size:0.86rem;color:var(--muted);">Mỗi câu đều có giải thích chi tiết vì sao ăn điểm Band 6.0 hoặc cách bắt từ khóa N3 trong 3 giây.</p>
+              </div>
+              <span id="wrongBankBadge" class="metric-chip">0 câu cần ôn lại</span>
+            </div>
+
+            <div class="quiz-setup-grid">
+              <div>
+                <label for="quizTrackSelect" style="display:block;font-size:0.82rem;font-weight:700;margin-bottom:6px;color:var(--text-secondary);">Mục tiêu kiểm tra</label>
+                <select id="quizTrackSelect" class="select-field" style="width:100%;">
+                  <option value="ielts">IELTS Band 6.0</option>
+                  <option value="n3">JLPT N3</option>
+                  <option value="dual">Song ngữ Kép (IELTS + N3)</option>
+                </select>
+              </div>
+              <div>
+                <label for="quizSourceSelect" style="display:block;font-size:0.82rem;font-weight:700;margin-bottom:6px;color:var(--text-secondary);">Chế độ câu hỏi</label>
+                <select id="quizSourceSelect" class="select-field" style="width:100%;">
+                  <option value="exam">Bẫy đề thi thật &amp; Paraphrase</option>
+                  <option value="vocab">Phản xạ nhanh nghĩa từ vựng</option>
+                  <option value="wrong">Ôn tập riêng câu từng làm sai</option>
+                </select>
+              </div>
+              <div>
+                <label for="quizCountSelect" style="display:block;font-size:0.82rem;font-weight:700;margin-bottom:6px;color:var(--text-secondary);">Số lượng câu</label>
+                <select id="quizCountSelect" class="select-field" style="width:100%;">
+                  <option value="10">10 câu (Nhanh 3 phút)</option>
+                  <option value="15">15 câu (Tiêu chuẩn)</option>
+                  <option value="20">20 câu (Chuyên sâu)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="btn-row">
+              <button id="btnStartQuiz" type="button" class="btn btn-brand">Bắt đầu làm bài ngay</button>
+            </div>
+          </div>
+
+          <!-- QUIZ ACTIVE PLAY -->
+          <div id="quizPlayBox" class="panel-card hidden">
+            <div class="fc-meta-bar">
+              <div class="btn-row">
+                <span id="quizProgressText" class="metric-chip">Câu 1 / 10</span>
+                <span id="quizTopicBadge" class="card-kicker kicker-ielts">Topic</span>
+              </div>
+              <div class="btn-row">
+                <span id="quizComboText" class="metric-chip streak">Combo x0</span>
+                <span id="quizScoreText" class="metric-chip">Đúng: 0</span>
+                <button id="btnQuitQuiz" type="button" class="btn">Thoát</button>
+              </div>
+            </div>
+
+            <div id="quizPromptBox" class="quiz-prompt-box"></div>
+            <div id="quizOptionsBox" class="quiz-options"></div>
+
+            <div id="quizExplainBox" class="quiz-explain hidden"></div>
+
+            <div class="btn-row" style="margin-top:14px;justify-content:flex-end;">
+              <button id="btnNextQuizQuestion" type="button" class="btn btn-brand hidden">Câu tiếp theo (Enter) →</button>
+            </div>
+          </div>
+
+          <!-- QUIZ RESULT -->
+          <div id="quizResultBox" class="panel-card hidden" style="text-align:center;">
+            <span class="card-kicker kicker-gold">Kết quả lượt luyện</span>
+            <div id="quizFinalScore" class="goal-big-num" style="font-size:2.5rem;margin-top:10px;">0 / 10</div>
+            <p id="quizFinalAccuracy" style="font-weight:700;color:var(--active-brand);margin-top:4px;">Độ chính xác: 0%</p>
+            <p id="quizFinalVerdict" style="color:var(--text-secondary);max-width:540px;margin:10px auto 18px;font-size:0.92rem;"></p>
+            <div class="btn-row" style="justify-content:center;">
+              <button id="btnRetryWrongOnly" type="button" class="btn btn-warn hidden">Làm lại ngay các câu vừa sai</button>
+              <button id="btnRestartQuiz" type="button" class="btn btn-brand">Làm đề mới</button>
+              <button id="btnBackQuizSetup" type="button" class="btn">Đổi cấu hình</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="studioToast" class="studio-toast hidden" role="status" aria-live="polite"></div>
+
+  <script src="analytics.js"></script>
+  <script src="data/dual_contract.js"></script>
+  <script src="data/ielts6_data.js"></script>
+  <script src="data/jlpt_n3_data.js"></script>
+  <script src="dual-goal.js"></script>
+</body>
+</html>
